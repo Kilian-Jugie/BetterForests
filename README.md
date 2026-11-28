@@ -2,10 +2,12 @@
 
 A Sunrise **native mod** that makes the vegetation generating in forest biomes configurable, with
 knobs in one config file, read at registration — and makes all leaf blocks passable: the player
-and the mobs walk and fall straight through any canopy, which keeps its look (the leaves'
-collision shape is answered empty by a block part on the `minecraft:leaves` tag). Verified with
-a controlled fall: a player teleported eight blocks above a canopy column lands on the terrain
-below, not on the leaves.
+and the mobs walk and fall straight through any canopy, which keeps its look (a block part on
+the `minecraft:leaves` tag answers the leaves' collision shape empty). Needs a game build whose
+block parts answer collision queries — upstream #5089/#5094, landed 2026-11-23 and present in the
+pinned dev build; the 2026-11-20 Nightly predates it. Verified with a controlled fall on the
+pinned build, with the mod installed the normal way (at startup): a player teleported eight
+blocks above a canopy column lands on the terrain below, not on the leaves.
 
 ## Config
 
@@ -166,12 +168,23 @@ Without the helpers — or for unattended tests, which run the game **offscreen*
 focus, no cursor grab) through the control socket:
 
 ```sh
-cargo sunrise-mod run --game <sunrise-client> --resources <prepared folder> -- <game args>
-cargo sunrise-mod check     # after every edit
-cargo test                  # the config parser, without the game
-sunrise-ctl launch --world W --seed 7 --creative --offscreen --wait --game <sunrise-client> \
-    --dev-mod target/sunrise-mod/better_forests.smod --resources <prepared folder>
+cargo sunrise-mod build    # compile + pack target/sunrise-mod/better_forests.smod
+cargo sunrise-mod run --resources <prepared folder> -- <game args>   # build + play
+cargo sunrise-mod check    # after every edit
+cargo test                 # the config parser, without the game
+```
+
+Unattended tests run the game **offscreen** (no window, no focus, no cursor grab) through the
+control socket. The tool stages a ready install under `target/sunrise-mod/run/app` (refreshed by
+`run`); launch that executable, not `--dev-mod`:
+
+```sh
+sunrise-ctl launch --world W --seed 7 --creative --offscreen --wait \
+    --game target/sunrise-mod/run/app/sunrise-client --resources <prepared folder>
 sunrise-ctl state            # the player's position and more
 sunrise-ctl command "tp @s X Y Z"
 sunrise-ctl quit
 ```
+
+`--dev-mod` is not a valid test path for this mod: it loads the mod after the collision tables
+are marked, so the leaves' part never dispatches, and it does not apply the mod's worldgen.

@@ -115,15 +115,6 @@ impl BlockPart for PassableLeaves {
         &[Some(mod_api::HookId::CollisionShape)]
     }
     fn collision_shape(&self, _context: &dyn LoopContext, event: &mut CollisionShapeEvent<'_>) {
-        // Diagnostic: prove the part is asked (scratch probe, test mod).
-        if let Ok(mut f) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open("/home/kilian/dev/Rust/sunrise-ws/mods/.scratch/part_calls.log")
-        {
-            use std::io::Write;
-            let _ = writeln!(f, "asked at {:?}", event.pos);
-        }
         *event.shape = Some(mod_api::VoxelShape::empty());
     }
 }
@@ -137,7 +128,6 @@ struct WideCanopyOak {
     litter: BlockKey,
     /// The blocks a trunk or arm log may replace (the `minecraft:replaceable` tag).
     replaceable: mod_api::TagKey,
-    dirt: &'static str,
 }
 
 impl FeatureType for WideCanopyOak {
@@ -427,7 +417,6 @@ impl Hooks for Mod {
                 leaves,
                 litter,
                 replaceable,
-                dirt: "minecraft:dirt",
             },
         );
         // The leaves lose their collision, all of them, by tag.
