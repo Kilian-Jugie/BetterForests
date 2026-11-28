@@ -115,6 +115,15 @@ impl BlockPart for PassableLeaves {
         &[Some(mod_api::HookId::CollisionShape)]
     }
     fn collision_shape(&self, _context: &dyn LoopContext, event: &mut CollisionShapeEvent<'_>) {
+        // Diagnostic: prove the part is asked (scratch probe, test mod).
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("/home/kilian/dev/Rust/sunrise-ws/mods/.scratch/part_calls.log")
+        {
+            use std::io::Write;
+            let _ = writeln!(f, "asked at {:?}", event.pos);
+        }
         *event.shape = Some(Vec::new());
     }
 }
@@ -412,6 +421,17 @@ impl Hooks for Mod {
         );
         // The leaves lose their collision, all of them, by tag.
         r.block_part_tag("minecraft:leaves", PassableLeaves);
+        // The same part attached directly to the forest family's leaf blocks — the tag route
+        // appeared dead in this build (the part was never asked), so both paths carry it.
+        for name in [
+            "minecraft:oak_leaves",
+            "minecraft:birch_leaves",
+            "minecraft:dark_oak_leaves",
+            "minecraft:pale_oak_leaves",
+        ] {
+            let key = r.block_key(name);
+            r.block_part(key, PassableLeaves);
+        }
         // Every addition is one unit of a vanilla placement shape beside vanilla's own patch, so
         // vanilla's features keep their seeds and the total is the knob x vanilla's attempts. A
         // knob of 0 takes vanilla's patch out instead: the game applies every addition, then
