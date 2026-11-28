@@ -124,7 +124,7 @@ impl BlockPart for PassableLeaves {
             use std::io::Write;
             let _ = writeln!(f, "asked at {:?}", event.pos);
         }
-        *event.shape = Some(Vec::new());
+        *event.shape = Some(mod_api::VoxelShape::empty());
     }
 }
 
@@ -135,6 +135,8 @@ struct WideCanopyOak {
     log: BlockKey,
     leaves: BlockKey,
     litter: BlockKey,
+    /// The blocks a trunk or arm log may replace (the `minecraft:replaceable` tag).
+    replaceable: mod_api::TagKey,
     dirt: &'static str,
 }
 
@@ -147,7 +149,9 @@ impl FeatureType for WideCanopyOak {
         let field = |name: &str| -> Result<i32, FeatureError> {
             match context.config().get(name) {
                 Some(DatapackValue::Int(value)) => Ok(*value as i32),
-                _ => Err(FeatureError(format!("{name} was not decoded"))),
+                _ => Err(FeatureError::new(std::io::Error::other(format!(
+                    "{name} was not decoded"
+                )))),
             }
         };
         let trunk_base = field("trunk_base")?;
@@ -296,7 +300,7 @@ impl FeatureType for WideCanopyOak {
             };
             let state = context.state_with(self.log, &[("axis", axis)]);
             let free = context.block(pos).is_some_and(|block| context.is_air(block))
-                || context.block_in_tag(pos, "minecraft:replaceable") == Some(true);
+                || context.block_in_tag(pos, self.replaceable) == Some(true);
             if free && context.set_block(pos, state, flags) {
                 placed = true;
                 log_placed += 1;
@@ -414,10 +418,17 @@ impl Hooks for Mod {
                 DatapackValue::Int(3),
             ),
         ];
+        let replaceable = r.tag_key("minecraft:replaceable");
         r.register_feature_type(
             "wide_canopy_oak",
             schema,
-            WideCanopyOak { log, leaves, litter, dirt: "minecraft:dirt" },
+            WideCanopyOak {
+                log,
+                leaves,
+                litter,
+                replaceable,
+                dirt: "minecraft:dirt",
+            },
         );
         // The leaves lose their collision, all of them, by tag.
         r.block_part_tag("minecraft:leaves", PassableLeaves);
@@ -557,9 +568,10 @@ impl Hooks for Mod {
 /// Reads the three knobs from the game's `config/better_forests.toml`, creating the file with
 /// the defaults when it is missing. Values above a knob's range are clamped; 0 is allowed.
 fn read_config(cx: &RegistrationContext) -> Result<Config, String> {
-    let path = cx
-        .instance_dir()
-        .map_err(|error| format!("instance dir unavailable: {error:?}"))?
+    let Some(dir) = cx.instance_dir() else {
+        return Err("the instance dir is unavailable".into());
+    };
+    let path = dir
         .to_path_buf()
         .ok_or("the instance dir is not a valid path")?
         .join("config")

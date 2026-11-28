@@ -1,6 +1,6 @@
 id = "better_forests"
 name = "BetterForests"
-version = "0.1.26"
+version = "0.1.27"
 description = "Configurable forest vegetation: short grass, tall grass and leaf litter, in units of vanilla's own placement shapes."
 authors = []
 # A native mod: Rust in src/, compiled by `cargo sunrise-mod build` against the game build [native] pins, beside data/ and assets/.
@@ -8,4 +8,4 @@ side = "both"
 
 [native]
 game = "26.3"
-sunrise = "94256510f74e6843754e0a93fd9e4da7e45b1056"
+sunrise = "ba1f24e4ad41246b558230aa665539dc768b1287"
