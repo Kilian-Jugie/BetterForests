@@ -1,7 +1,9 @@
 # BetterForests
 
 A Sunrise **native mod** that makes the vegetation generating in forest biomes configurable, with
-three knobs in one config file, read at registration.
+knobs in one config file, read at registration — and makes all leaf blocks passable: the player
+and the mobs walk and fall straight through any canopy, which keeps its look (the leaves'
+collision shape is answered empty by a block part on the `minecraft:leaves` tag).
 
 ## Config
 

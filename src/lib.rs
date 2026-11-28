@@ -30,9 +30,9 @@
 //! Worldgen data loads once per game run, before any world opens, so changed values take effect
 //! the next time the game starts.
 use mod_api::{
-    BiomeModifier, BiomeModifierOperation, BlockKey, BlockUpdateFlags, DatapackField,
-    DatapackFieldKind, DatapackValue, FeatureContext, FeatureError, FeatureType, Hooks, Registrar,
-    RegistrationContext,
+    BiomeModifier, BiomeModifierOperation, BlockKey, BlockPart, BlockUpdateFlags, CollisionShapeEvent,
+    DatapackField, DatapackFieldKind, DatapackValue, FeatureContext, FeatureError, FeatureType,
+    Hooks, LoopContext, Registrar, RegistrationContext,
 };
 
 /// The mod's config file, in the game's `config/` folder.
@@ -103,6 +103,21 @@ struct Config {
 
 #[derive(Default)]
 struct Mod;
+
+/// Walk-through leaves: the part answers an empty collision shape for every leaf block, so the
+/// player and the mobs move through the canopy. The leaves keep their look; only the physics
+/// yields. The part answers nothing but this, statelessly, so the client's prediction and the
+/// server always agree.
+struct PassableLeaves;
+
+impl BlockPart for PassableLeaves {
+    fn block_subscribed(&self) -> &'static [Option<mod_api::HookId>] {
+        &[Some(mod_api::HookId::CollisionShape)]
+    }
+    fn collision_shape(&self, _context: &dyn LoopContext, event: &mut CollisionShapeEvent<'_>) {
+        *event.shape = Some(Vec::new());
+    }
+}
 
 /// The custom tree: a 1-wide vanilla oak trunk under a wide, filled, ragged canopy with a
 /// rounded underside and a leaf skirt running down the trunk — everything the vanilla blob
@@ -395,6 +410,8 @@ impl Hooks for Mod {
             schema,
             WideCanopyOak { log, leaves, litter, dirt: "minecraft:dirt" },
         );
+        // The leaves lose their collision, all of them, by tag.
+        r.block_part_tag("minecraft:leaves", PassableLeaves);
         // Every addition is one unit of a vanilla placement shape beside vanilla's own patch, so
         // vanilla's features keep their seeds and the total is the knob x vanilla's attempts. A
         // knob of 0 takes vanilla's patch out instead: the game applies every addition, then
