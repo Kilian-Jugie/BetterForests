@@ -3,7 +3,9 @@
 A Sunrise **native mod** that makes the vegetation generating in forest biomes configurable, with
 knobs in one config file, read at registration — and makes all leaf blocks passable: the player
 and the mobs walk and fall straight through any canopy, which keeps its look (the leaves'
-collision shape is answered empty by a block part on the `minecraft:leaves` tag).
+collision shape is answered empty by a block part on the `minecraft:leaves` tag). Verified with
+a controlled fall: a player teleported eight blocks above a canopy column lands on the terrain
+below, not on the leaves.
 
 ## Config
 
@@ -160,10 +162,16 @@ conf                          # open the game folder's config/ in the file explo
 tell which build you are playing. **Every change to the mod bumps the last digit of `version` in
 `sunrise-mod.toml`** — that is the convention for knowing you have the correct one.
 
-Without the helpers:
+Without the helpers — or for unattended tests, which run the game **offscreen** (no window, no
+focus, no cursor grab) through the control socket:
 
 ```sh
 cargo sunrise-mod run --game <sunrise-client> --resources <prepared folder> -- <game args>
 cargo sunrise-mod check     # after every edit
 cargo test                  # the config parser, without the game
+sunrise-ctl launch --world W --seed 7 --creative --offscreen --wait --game <sunrise-client> \
+    --dev-mod target/sunrise-mod/better_forests.smod --resources <prepared folder>
+sunrise-ctl state            # the player's position and more
+sunrise-ctl command "tp @s X Y Z"
+sunrise-ctl quit
 ```
