@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:random_selector",
+ "default": "better_forests:oak_height_variants",
+ "features": [
+  {
+   "chance": 0.2,
+   "feature": "minecraft:birch_bees_002"
+  },
+  {
+   "chance": 0.1,
+   "feature": "better_forests:tall_fancy_oak_bees_002"
+  }
+ ]
+}

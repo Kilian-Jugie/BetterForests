@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:random_selector",
+ "default": "better_forests:fallen_birch",
+ "features": [
+  {
+   "chance": 0.8333,
+   "feature": "better_forests:fallen_oak"
+  }
+ ]
+}

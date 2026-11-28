@@ -1,0 +1,7 @@
+{
+ "type": "better_forests:wide_canopy_oak",
+ "trunk_base": 8,
+ "trunk_rand": 2,
+ "canopy_radius": 5,
+ "skirt": 3
+}
