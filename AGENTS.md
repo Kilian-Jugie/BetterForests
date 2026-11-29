@@ -1,0 +1,96 @@
+# BetterForests — agent guide
+
+Read this page before the code. It is the map: where each behaviour lives, which data files
+back it, and the two build quirks that cost the most time.
+
+## What the mod is
+
+A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, currently
+`ba1f24e`) with two jobs:
+
+1. **Configurable forest vegetation.** Five knobs in `config/better_forests.toml`, each in
+   vanilla-worths; the mod declares biome modifiers that add shipped "unit" placed features
+   (or remove vanilla's, at 0).
+2. **Walk-through leaves.** A `collision_shape` block part answers an empty shape for every
+   leaf block, so players and mobs pass through canopies; visuals are untouched.
+
+## Repo map
+
+| Path | Responsibility |
+|---|---|
+| `src/lib.rs` | crate map + `register` wiring: config → trees → leaves → modifiers |
+| `src/config.rs` | `Config`, defaults/caps, TOML reader; the only unit tests (`cargo test`) |
+| `src/worldgen.rs` | biome modifiers per knob, the vanilla swaps; the knob → unit mapping |
+| `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
+| `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
+| `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
+| `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
+| `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
+| `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
+| `docs/data.md` | data-file family map and the two data rules |
+| `docs/verification.md` | measured results + the offscreen test recipe |
+
+## Mental model
+
+- A **knob value** is how many vanilla-worths generate. Each knob has shipped **unit** placed
+  features (`forest_unit_1..8`, `tall_unit_1..8`, `litter_unit_1..8`, `oak_unit_1..40`,
+  `oak_flower_unit_1..40`, `fallen_unit_1..100`). A unit is a copy of vanilla's placement
+  shape with a fraction of vanilla's count; `src/worldgen.rs` declares one modifier per unit
+  used.
+- `0` on `grass`, `leaf_litter`, `oak_trees` or `fallen_trunks` declares a `remove_features`
+  modifier instead. `tall_grass` has no vanilla patch here, so 0 is simply no additions.
+- The game applies **all additions before all removals**; declaration order does not matter.
+- **Tree swap:** vanilla `trees_birch_and_oak_leaf_litter` / `trees_flower_forest` leave
+  forest and flower_forest; custom-composite units go in (`oak_trees` fifths). The composite
+  is custom oaks + custom birches only. Birch forests swap `trees_birch` / `birch_tall` for
+  custom birches at vanilla's frequency. Dappled forest, dark forest and pale garden keep
+  their vanilla trees.
+- **Trees are feature types, not data.** `wide_canopy_oak` and `columnar_birch` implement
+  `FeatureType::place`; the configured features only carry their config fields. The shared
+  pipeline builds a plan (`logs`, `canopy`), runs a BFS for leaf-decay distance, then places
+  logs → leaves (`persistent: true`) → litter.
+- **Worldgen loads once per run**: config edits and worldgen changes need a restart and a
+  **new world** (existing chunks keep their trees).
+
+## Two quirks that cost time
+
+1. **`random_selector` resolves its children through the PLACED table** in this build. Every
+   configured feature referenced by a `random_selector` needs a same-id placed wrapper beside
+   it (all shipped selectors, variants and composites have one). Without it the integrated
+   server refuses the world: `unknown feature reference …`.
+2. **`--dev-mod` is not a valid test path.** It loads a native mod after the collision tables
+   are marked (leaves keep collision) and skips the mod's worldgen. Test with the staged app
+   (`target/sunrise-mod/run/app`, refreshed by `cargo sunrise-mod run`) and `sunrise-ctl`, or
+   `. env.sh; run`.
+
+## Commands
+
+```sh
+export PATH=/home/kilian/dev/Rust/sunrise-ws/tools/bin:$PATH
+cargo sunrise-mod check    # API fit against the pinned build; after every edit
+cargo test                 # config parser only, no game
+cargo sunrise-mod build    # packs target/sunrise-mod/better_forests.smod
+. env.sh; run --world W --creative
+```
+
+The pinned build's game and prepared resources already exist in the workspace
+(`mods/.resources/dev26.3`, made with the dev build's `sunrise-prepare`). Collision parts need
+a build after upstream #5089/#5094 (2026-11-23): `ba1f24e` has it; the 2026-11-20 Nightly does
+not.
+
+## Invariants
+
+- Every mod change bumps the last digit of `version` in `sunrise-mod.toml`.
+- A knob touches four places together: `config::Config` + `DEFAULTS`, the default-file text,
+  the clamp in `read_config`, and the `worldgen::declare` arm. Its units are data files.
+- Leaves are placed `persistent: true` with the BFS `distance`; decay correctness depends on
+  it.
+- The mod namespace is `better_forests:`; owned ids are in `sunrise-mod.toml`.
+- `src/trees/**` must not use `block_in_tag` in the decoration context (the pinned build
+  answers false there); the ground check is by block name (`DIRT_GROUND`).
+
+## Verify
+
+`docs/verification.md` has the offscreen recipe and save-analysis commands. Fast check: in a
+new world, saved `minecraft:oak_leaves` and `birch_leaves` in forest and birch_forest must all
+be `persistent=true`; a `persistent=false` one means a vanilla tree model leaked back in.

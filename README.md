@@ -1,5 +1,9 @@
 # BetterForests
 
+> Working on the code? Start with [AGENTS.md](AGENTS.md) — it maps the modules and data files
+> in one page. Data families are in [docs/data.md](docs/data.md); measurements and the
+> offscreen test recipe are in [docs/verification.md](docs/verification.md).
+
 A Sunrise **native mod** that makes the vegetation generating in forest biomes configurable, with
 knobs in one config file, read at registration — and makes all leaf blocks passable: the player
 and the mobs walk and fall straight through any canopy, which keeps its look (a block part on
@@ -28,20 +32,21 @@ tall_grass = 6
 # (forest's own litter comes from its trees and stays).
 leaf_litter = 0
 
-# fallen_trunks: the dead trunks on the forest floor, in fifths of vanilla's rare
-# rate: 5 is vanilla, 0 removes them, 100 is twenty times vanilla.
-fallen_trunks = 5
-
 # oak_trees: the forest trees' generation frequency in fifths of vanilla's
 # (the custom oaks and their birch share): 5 is vanilla, 0 removes them,
 # 40 is eight times vanilla.
 oak_trees = 5
+
+# fallen_trunks: the dead trunks on the forest floor, in fifths of vanilla's rare
+# rate: 5 is vanilla, 0 removes them, 100 is twenty times vanilla.
+fallen_trunks = 5
 ```
 
 Values are clamped to what the package ships; an unreadable file warns and uses the defaults.
 Worldgen data loads once per game run, before any world opens, so changed values take effect the
-next time the game starts — the same trade NeoForge's worldgen configs make. A knob of 0 declares
-a `remove_features` modifier that takes vanilla's patch out of the seven biomes.
+next time the game starts — the same trade NeoForge's worldgen configs make. A knob of 0 removes
+the vanilla placed feature instead of adding units (`tall_grass` excepted: vanilla places none
+in these biomes, so 0 is simply no additions).
 
 ## How it works
 
@@ -121,45 +126,12 @@ never replaced those.
 The units are data files because the mod API declares biome modifiers but not placed features, so
 a knob chooses among the units the package ships, not arbitrary integers.
 
-## Verified (seed 7, same spawn, 841 chunks, counted from the saved regions)
+## Verification
 
-Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of the
-family — no dark_forest, birch, pale_garden or dappled). The oak run keeps the other knobs at
-vanilla (`1 / 0 / 1`), so the tree swap is isolated:
-
-| Blocks | vanilla | `oak_trees=40` (the custom type, other knobs vanilla) |
-|---|---|---|
-| oak_log | 2 694 | 23 001 (realized ~15.5 trees/chunk ≈ 5× vanilla's ~3) |
-| oak_leaves | 30 028 | 371 708 |
-| **land canopy coverage** | **26.6%** | **75.8%** |
-
-At the 8× frequency knob the custom type's filled canopies reach ~76% of the forest floor
-(vanilla's own shapes saturate at 68% at the same knob); the rest is Poisson gap between tree
-anchors, beach and river edges, and mixed-biome cells no attempt can fill. Realized trunk
-density is ~5× vanilla rather than 8× — the wrapper's `would_survive` check (and its "no tree
-on a log" spacing) eats the difference, which is exactly what keeps trunks 1-wide and apart.
-
-Earlier measurements with the vanilla-shaped trees, kept for the record: at `oak_trees=5`
-(tall oaks, vanilla frequency): oak_log 3 942, leaves 66 157; at `oak_trees=10`: 5 132 and
-82 277; at `oak_trees=0` the oaks vanish (3 stray logs); the vegetation runs (`2 / 2 / 2` and
-`0 / 0 / 0`) measured short_grass 1 559 / 304, tall_grass 2 336 / 34, leaf_litter 13 133 /
-12 892 against vanilla's 972 / 34 / 12 879. The grass and tall-grass shifts across runs are
-tree-RNG noise: the trees' positions decide where the ground plants fit.
-- `2/2/2`: short and tall grass realize ≈575–590 plants per unit; the rest of each unit's attempts
-  lose to vanilla's air filter. Leaf litter realizes least: vanilla's trees already litter the
-  forest floor, so most extra attempts find no air above a grass block.
-- `0/0/0`: the grass patches are gone — the 304 left are non-forest cells (plains, river) of
-  mixed sections, which the mod never touches. Leaf litter is unchanged here because the only
-  vanilla litter patch in the family is dark_forest's, absent from this area; forest's 12 879 is
-  baked into its tree feature, which no data file can reach.
-- Tall grass's vanilla 34 sits in mixed sections' non-forest cells and never moves.
-- Sections without a forest biome stayed identical to vanilla's; small residuals elsewhere are
-  vanilla's own run-to-run decoration noise (grass follows the order chunks finish — see
-  `tools/world_compare.py` in the game checkout).
-- Data-model detail learned on the way: this build's `random_selector` expansion resolves its
-  entries through the **placed** feature table, so every custom configured feature carries a
-  placed wrapper beside it (vanilla's `would_survive` filter — oak sapling for the oaks, birch
-  sapling for the birches).
+Measurements and the reproducible offscreen test recipe live in
+[docs/verification.md](docs/verification.md). In short: a new seed-7 world was counted from its
+saved regions, and a controlled fall proves leaf pass-through (the player lands on the terrain
+below a canopy, not on the leaves).
 
 ## Try it
 
@@ -175,8 +147,7 @@ conf                          # open the game folder's config/ in the file explo
 tell which build you are playing. **Every change to the mod bumps the last digit of `version` in
 `sunrise-mod.toml`** — that is the convention for knowing you have the correct one.
 
-Without the helpers — or for unattended tests, which run the game **offscreen** (no window, no
-focus, no cursor grab) through the control socket:
+Without the helpers:
 
 ```sh
 cargo sunrise-mod build    # compile + pack target/sunrise-mod/better_forests.smod

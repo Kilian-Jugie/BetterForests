@@ -1,0 +1,73 @@
+# Verification
+
+Measured results and the unattended test recipe. Paths assume the workspace layout
+(`mods/better_forests`, prepared resources in `mods/.resources/dev26.3`, the mod tool on
+`PATH`). `../AGENTS.md` explains why `--dev-mod` is not a test path.
+
+## Offscreen recipe
+
+The tool stages a ready install under `target/sunrise-mod/run/app` (refreshed by
+`cargo sunrise-mod run` or `build`). Launch it **offscreen** — no window, no focus, no cursor
+grab — through the control socket:
+
+```sh
+sunrise-ctl launch --world W --seed 7 --creative --offscreen --wait \
+    --game target/sunrise-mod/run/app/sunrise-client --resources <prepared folder>
+sunrise-ctl state            # player position, on_ground, and more
+sunrise-ctl command "tp @s X Y Z"
+sunrise-ctl quit
+```
+
+Save analyses read the region files with `tools/world_compare.py` from the game checkout
+(`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
+
+## Tree replacement check (0.1.30)
+
+Fresh world, default config. Every leaf the mod places is `persistent=true`; vanilla tree
+models are not. In the saved regions:
+
+- `minecraft:forest`: all oak/birch leaves `persistent=true`; trunk heights in the custom
+  bands (oaks 6..14, birches 10..22).
+- `minecraft:birch_forest`: custom birches only, 10..22; no vanilla 5..7 birches.
+- The only `persistent=false` leaves were in untouched biomes (plains, taiga, beach).
+
+## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
+
+Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of
+the family — no dark_forest, birch, pale_garden or dappled). The oak run keeps the other knobs
+at vanilla (`1 / 0 / 1`), so the tree swap is isolated:
+
+| Blocks | vanilla | `oak_trees=40` (the custom type, other knobs vanilla) |
+|---|---|---|
+| oak_log | 2 694 | 23 001 (realized ~15.5 trees/chunk ≈ 5× vanilla's ~3) |
+| oak_leaves | 30 028 | 371 708 |
+| **land canopy coverage** | **26.6%** | **75.8%** |
+
+At the 8× frequency knob the custom type's filled canopies reach ~76% of the forest floor
+(vanilla's own shapes saturate at 68% at the same knob); the rest is Poisson gap between tree
+anchors, beach and river edges, and mixed-biome cells no attempt can fill. Realized trunk
+density is ~5× vanilla rather than 8× — the wrapper's `would_survive` check (and its "no tree
+on a log" spacing) eats the difference, which is exactly what keeps trunks 1-wide and apart.
+
+Earlier measurements with the vanilla-shaped trees, kept for the record: at `oak_trees=5`
+(tall oaks, vanilla frequency): oak_log 3 942, leaves 66 157; at `oak_trees=10`: 5 132 and
+82 277; at `oak_trees=0` the oaks vanish (3 stray logs); the vegetation runs (`2 / 2 / 2` and
+`0 / 0 / 0`) measured short_grass 1 559 / 304, tall_grass 2 336 / 34, leaf_litter 13 133 /
+12 892 against vanilla's 972 / 34 / 12 879. The grass and tall-grass shifts across runs are
+tree-RNG noise: the trees' positions decide where the ground plants fit.
+
+- `2/2/2`: short and tall grass realize ≈575–590 plants per unit; the rest of each unit's
+  attempts lose to vanilla's air filter. Leaf litter realizes least: vanilla's trees already
+  litter the forest floor, so most extra attempts find no air above a grass block.
+- `0/0/0`: the grass patches are gone — the 304 left are non-forest cells (plains, river) of
+  mixed sections, which the mod never touches. Leaf litter is unchanged here because the only
+  vanilla litter patch in the family is dark_forest's, absent from this area; forest's 12 879
+  is baked into its tree feature, which no data file can reach.
+- Tall grass's vanilla 34 sits in mixed sections' non-forest cells and never moves.
+- Sections without a forest biome stayed identical to vanilla's; small residuals elsewhere are
+  vanilla's own run-to-run decoration noise (grass follows the order chunks finish — see
+  `tools/world_compare.py` in the game checkout).
+- Data-model detail learned on the way: this build's `random_selector` expansion resolves its
+  entries through the **placed** feature table, so every custom configured feature carries a
+  placed wrapper beside it (vanilla's `would_survive` filter — oak sapling for the oaks, birch
+  sapling for the birches).
