@@ -63,6 +63,28 @@ spawn was inside it (`/locate biome` reported 0 blocks). Vanilla-owned areas kep
 game with `execute if biome <pos> #minecraft:is_forest` — and its display name comes from
 `assets/better_forests/lang/en_us.json`.
 
+## Temperate oaks and the bell (0.1.35)
+
+The temperate biome gets its own oak family (`temperate_oak_variants`): the four forest
+variants **one block taller** — trunk heights 7..15 in the saved world, against 6..14 in the
+forest biome — plus a rare **bell** (`bell_canopy_oak`, 2% of oak attempts). In the seed-7
+world: 13 bell trunks of heights 16..19; every one has the knob leaf above the trunk and an
+open mouth (31–48 of the 48 mouth cells air at the lip). The lip is a flared ring at
+`top-6`; dense neighbours clip some of its corners, but the taper + hollow lip reads as a
+bell. A side slice of one bell (L trunk, * leaves, . air):
+
+```
+83 .......*.......
+82 ......*L.......
+81 .....**L*......
+80 .....**L*......
+79 ...****L*......
+78 ...****L***....
+77 ..*****L***....
+76 ..**...L.******   <- the lip; the mouth is open around the trunk
+75 **.....L.******
+```
+
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
 Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of

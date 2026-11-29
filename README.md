@@ -115,6 +115,14 @@ ground check goes by block name over the dirt tag's members; and a blocked trunk
 skipped, not fatal — an early return would strip every later tree in the dense forest of its
 canopy.
 
+**The temperate oaks**: the `temperate_broadleaf_forest` biome has its own oak selector. Its
+four wide-canopy variants are the forest bands one block taller (trunk bases 7/9/11/13), plus a
+rare bell (`better_forests:bell_canopy_oak`, 2% of oaks): a 16..18 straight trunk under a
+bell-shaped crown — an open ring lip at the bottom, a linear taper to a single ring at the top,
+and one leaf above the trunk as the knob. The lip is hollow around the trunk, so the trunk
+shows through the bell. The forest, flower forest and birch forests keep the original oak and
+birch selectors.
+
 **Fallen trunks**: the composites carry none any more — the `fallen_trunks` knob owns them.
 Each of its 100 shipped units is a copy of a fallen-trunk placed feature (a 5:1 oak:birch
 random selector over vanilla's `fallen_oak_tree` / `fallen_birch_tree`) whose count is a
@@ -132,8 +140,9 @@ while a fallen trunk has no such check.
 6..8 (25%), medium 8..10 (40%), tall 10..12 (25%) and giant 12..14 (10%); the birches over
 10..12, 12..15, 15..18 and 18..22 at the same selection chances. A forest mixes heights the way
 the measured histogram shows (peak at the medium band, a giant in roughly one tree in ten).
-Both forest and flower_forest use the same variant pools; the types place only custom tree
-models — no vanilla tree model is placed by them.
+Both forest and flower_forest use the same variant pools; the temperate biome uses its own
+taller pool (above). The types place only custom tree models — no vanilla tree model is placed
+by them.
 
 **Decay control**: a filled circular disc keeps corner leaves whose leaf-graph distance to a
 log exceeds six — vanilla's decay bound — and they shed on the first random ticks (measured

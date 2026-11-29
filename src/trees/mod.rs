@@ -1,4 +1,4 @@
-//! The two custom tree feature types and the shared plan → place pipeline.
+//! The three custom tree feature types and the shared plan → place pipeline.
 //!
 //! Both types build a **plan** first — `logs` and `canopy`, as cells relative to the origin —
 //! then place it in one pass. The separation exists so the leaf-graph distances are exact:
@@ -17,9 +17,10 @@
 //! the 3×3 ground columns. A blocked cell is skipped, never fatal: a dense forest's earlier
 //! canopy must not strip a later tree of the rest of its shape.
 //!
-//! `register` resolves the block/tag keys once and registers both types. Their config schemas
-//! and shapes live in [`oak`] and [`birch`]; data variants live in
-//! `data/better_forests/worldgen/feature/{oak,birch}_variant_*.json`.
+//! `register` resolves the block/tag keys once and registers all three types. Their config
+//! schemas and shapes live in [`oak`], [`birch`] and [`bell`]; data variants live in
+//! `data/better_forests/worldgen/feature/`.
+mod bell;
 mod birch;
 mod oak;
 
@@ -28,8 +29,9 @@ use std::collections::{HashMap, VecDeque};
 
 use crate::common::DIRT_GROUND;
 
-/// Registers `better_forests:wide_canopy_oak` and `better_forests:columnar_birch` with their
-/// schemas. Both share the litter block and the replaceable tag; only the log and leaves differ.
+/// Registers `better_forests:wide_canopy_oak`, `better_forests:columnar_birch` and
+/// `better_forests:bell_canopy_oak` with their schemas. All three share the litter block and
+/// the replaceable tag; the bell type grows vanilla oak blocks like the wide oak.
 pub(crate) fn register(r: &mut dyn Registrar) {
     let oak_log = r.block_key("minecraft:oak_log");
     let oak_leaves = r.block_key("minecraft:oak_leaves");
@@ -53,6 +55,16 @@ pub(crate) fn register(r: &mut dyn Registrar) {
         birch::ColumnarBirch {
             log: birch_log,
             leaves: birch_leaves,
+            litter,
+            replaceable,
+        },
+    );
+    r.register_feature_type(
+        "bell_canopy_oak",
+        bell::schema(),
+        bell::BellCanopyOak {
+            log: oak_log,
+            leaves: oak_leaves,
             litter,
             replaceable,
         },

@@ -7,7 +7,7 @@
 //! | [`config`] | the global knobs, the per-biome/type density matrix, the TOML reader and its tests |
 //! | [`worldgen`] | biome modifiers: global units, the power-of-two tree/bush units, the vanilla swaps |
 //! | [`region`] | the Temperate Broadleaf Forest biome region (areas, climate points, weight) |
-//! | [`trees`] | the two custom tree feature types and their shared plan → place pipeline |
+//! | [`trees`] | the custom tree feature types (wide-canopy oak, columnar birch, bell oak) and their shared plan → place pipeline |
 //! | [`bushes`] | the leaf-bush feature type (2–3- and 5–6-leaf clusters) |
 //! | [`common`] | shared feature-type helpers: config readers, schema int field, dirt-ground rule |
 //! | [`leaves`] | the `collision_shape` part that makes every leaf block passable |
