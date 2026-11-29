@@ -2,6 +2,6 @@
  "type": "better_forests:bell_canopy_oak",
  "trunk_base": 16,
  "trunk_rand": 3,
- "mouth_radius": 6,
- "bell_height": 7
+ "mouth_radius": 7,
+ "bell_height": 9
 }

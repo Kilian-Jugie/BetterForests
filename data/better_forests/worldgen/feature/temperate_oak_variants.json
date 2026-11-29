@@ -3,7 +3,7 @@
  "default": "better_forests:temperate_oak_variant_medium",
  "features": [
   {
-   "chance": 0.02,
+   "chance": 0.08,
    "feature": "better_forests:temperate_oak_bell"
   },
   {

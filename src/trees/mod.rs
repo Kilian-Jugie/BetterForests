@@ -1,12 +1,12 @@
 //! The three custom tree feature types and the shared plan → place pipeline.
 //!
-//! Both types build a **plan** first — `logs` and `canopy`, as cells relative to the origin —
+//! All three build a **plan** first — `logs` and `canopy`, as cells relative to the origin —
 //! then place it in one pass. The separation exists so the leaf-graph distances are exact:
 //! vanilla sheds any leaf more than six steps from a log, so the plan's BFS drops those cells
 //! before placement (survivors are also written `persistent: true`, so the canopy stands as
 //! generated).
 //!
-//! Shared rules, applied by both types before planning:
+//! Shared rules, applied by all types before planning:
 //! - the block below the origin is dirt-tag ground (`DIRT_GROUND`, by block name: the pinned
 //!   build's `block_in_tag` reads false in the decoration context);
 //! - no other oak/birch trunk within three blocks horizontally at dy −3..=6 (the heightmap
@@ -25,7 +25,7 @@ mod birch;
 mod oak;
 
 use mod_api::{BlockKey, BlockUpdateFlags, FeatureContext, Registrar};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use crate::common::DIRT_GROUND;
 
@@ -86,7 +86,9 @@ fn crowded_by_trunks(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool
                 if context
                     .block(probe)
                     .and_then(|state| context.metadata().name(state.block()).ok())
-                    .is_some_and(|name| name == "minecraft:oak_log" || name == "minecraft:birch_log")
+                    .is_some_and(|name| {
+                        name == "minecraft:oak_log" || name == "minecraft:birch_log"
+                    })
                 {
                     return true;
                 }
@@ -100,6 +102,7 @@ fn crowded_by_trunks(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool
 /// runs through leaves only). The plan's distances are computed exactly, so a leaf that would
 /// shed is simply never placed; the rest are placed at their true distance and stand.
 fn leaf_distances(logs: &[[i32; 3]], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u8> {
+    let members: HashSet<[i32; 3]> = canopy.iter().copied().collect();
     let mut dist: HashMap<[i32; 3], u8> = logs.iter().map(|cell| (*cell, 0u8)).collect();
     let mut queue: VecDeque<[i32; 3]> = logs.iter().copied().collect();
     while let Some(cell) = queue.pop_front() {
@@ -113,7 +116,7 @@ fn leaf_distances(logs: &[[i32; 3]], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u
             [dx, dy, dz + 1],
             [dx, dy, dz - 1],
         ] {
-            if dist.contains_key(&neighbour) || !canopy.contains(&neighbour) {
+            if dist.contains_key(&neighbour) || !members.contains(&neighbour) {
                 continue;
             }
             dist.insert(neighbour, d);
@@ -148,7 +151,9 @@ fn place_tree_plan(
             "z"
         };
         let state = context.state_with(log, &[("axis", axis)]);
-        let free = context.block(pos).is_some_and(|block| context.is_air(block))
+        let free = context
+            .block(pos)
+            .is_some_and(|block| context.is_air(block))
             || context.block_in_tag(pos, replaceable) == Some(true);
         if free && context.set_block(pos, state, flags) {
             placed = true;
@@ -161,14 +166,25 @@ fn place_tree_plan(
         if d > 6 {
             continue;
         }
-        let pos = [origin[0] + cell[0], origin[1] + cell[1], origin[2] + cell[2]];
-        if !context.block(pos).is_some_and(|block| context.is_air(block)) {
+        let pos = [
+            origin[0] + cell[0],
+            origin[1] + cell[1],
+            origin[2] + cell[2],
+        ];
+        if !context
+            .block(pos)
+            .is_some_and(|block| context.is_air(block))
+        {
             continue;
         }
         let d_text = d.to_string();
         let state = context.state_with(
             leaves,
-            &[("distance", d_text.as_str()), ("persistent", "true"), ("waterlogged", "false")],
+            &[
+                ("distance", d_text.as_str()),
+                ("persistent", "true"),
+                ("waterlogged", "false"),
+            ],
         );
         if context.set_block(pos, state, known_shape) {
             placed = true;
@@ -180,9 +196,8 @@ fn place_tree_plan(
 /// The under-tree litter, in vanilla's place_on_ground spirit: some of the 3×3 ground columns
 /// around the trunk get leaf litter on their surface.
 fn place_litter(context: &mut dyn FeatureContext, origin: [i32; 3], litter: BlockKey) {
-    let known_shape = BlockUpdateFlags::NEIGHBORS
-        | BlockUpdateFlags::CLIENTS
-        | BlockUpdateFlags::KNOWN_SHAPE;
+    let known_shape =
+        BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS | BlockUpdateFlags::KNOWN_SHAPE;
     for dx in -1..=1 {
         for dz in -1..=1 {
             if dx == 0 && dz == 0 {
@@ -204,14 +219,17 @@ fn place_litter(context: &mut dyn FeatureContext, origin: [i32; 3], litter: Bloc
                 continue; // the ground under the litter must be dirt-tag
             }
             let pos = [x, surface + 1, z];
-            if !context.block(pos).is_some_and(|block| context.is_air(block)) {
+            if !context
+                .block(pos)
+                .is_some_and(|block| context.is_air(block))
+            {
                 continue;
             }
             if context.random().next_int_bound(2) == 0 {
                 continue;
             }
-            let facing = ["north", "south", "east", "west"]
-                [context.random().next_int_bound(4) as usize];
+            let facing =
+                ["north", "south", "east", "west"][context.random().next_int_bound(4) as usize];
             let amount = (1 + context.random().next_int_bound(2)).to_string();
             let state = context.state_with(
                 litter,

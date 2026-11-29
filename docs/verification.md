@@ -63,11 +63,12 @@ spawn was inside it (`/locate biome` reported 0 blocks). Vanilla-owned areas kep
 game with `execute if biome <pos> #minecraft:is_forest` — and its display name comes from
 `assets/better_forests/lang/en_us.json`.
 
-## Temperate oaks and the bell (0.1.35)
+## Temperate oaks and the first bell (0.1.35)
 
 The temperate biome gets its own oak family (`temperate_oak_variants`): the four forest
 variants **one block taller** — trunk heights 7..15 in the saved world, against 6..14 in the
-forest biome — plus a rare **bell** (`bell_canopy_oak`, 2% of oak attempts). In the seed-7
+forest biome — plus a rare **bell** (`bell_canopy_oak`, 2% of oak attempts; superseded by the
+rounder, more frequent 0.1.36 bell below). In the seed-7
 world: 13 bell trunks of heights 16..19; every one has the knob leaf above the trunk and an
 open mouth (31–48 of the 48 mouth cells air at the lip). The lip is a flared ring at
 `top-6`; dense neighbours clip some of its corners, but the taper + hollow lip reads as a
@@ -84,6 +85,17 @@ bell. A side slice of one bell (L trunk, * leaves, . air):
 76 ..**...L.******   <- the lip; the mouth is open around the trunk
 75 **.....L.******
 ```
+
+## Rounder, more frequent bells (0.1.36)
+
+The bell chance rose to **8% of oak attempts** and its crown became a round bell: an
+elliptical shoulder, a flat two-layer cap, and four hidden branch logs at lip+2. In the seed-7
+world there are **32 bells** (against 13 before). An isolated test tree placed on a platform
+(shadowed from neighbour canopies) had an **18 trunk**, a lip of radius 7 with **44 of the 48**
+inner cells open (the four corners of the 7×7 are leaves), and crown radii by layer
+**7,7,7,6,6,5,5,4,4** — two radius-4 layers make the flat cap. The arms are 16 logs (four
+directions × 1..4) at the layer above the closed mouth; every leaf is at distance 1..6 and
+persistent, so the wide rim neither sheds nor needs player support.
 
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 

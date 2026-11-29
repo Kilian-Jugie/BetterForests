@@ -163,7 +163,7 @@ fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
     }
     for ((key, id), density) in BIOMES.iter().zip(densities) {
         // The temperate biome gets its own oak family: the four forest variants one block
-        // taller, plus the rare bell form. Other biomes use the forest oak selector.
+        // taller, plus the 8% bell form. Other biomes use the forest oak selector.
         let oak = if *key == "temperate_broadleaf_forest" {
             "temperate_oak"
         } else {

@@ -25,7 +25,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
-| `src/trees/bell.rs` | `bell_canopy_oak`: the rare bell-shaped temperate oak |
+| `src/trees/bell.rs` | `bell_canopy_oak`: the round bell-shaped temperate oak |
 | `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
@@ -64,9 +64,11 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 - **Trees are feature types, not data.** `wide_canopy_oak`, `columnar_birch` and
   `bell_canopy_oak` implement `FeatureType::place`; the configured features only carry their
   config fields. The shared pipeline builds a plan (`logs`, `canopy`), runs a BFS for leaf-decay
-  distance, then places logs → leaves (`persistent: true`) → litter. The temperate biome's oak
-  units use their own family (`temperate_oak_unit_*` → `temperate_oak_variants`: the four
-  forest variants one block taller, plus the rare bell).
+  distance, then places logs → leaves (`persistent: true`) → litter. The BFS checks canopy
+  membership through a `HashSet` (the wide bells have >1 000 leaf cells). The temperate biome's
+  oak units use their own family (`temperate_oak_unit_*` → `temperate_oak_variants`: the four
+  forest variants one block taller, plus the 8% bell whose lip is supported by four branch logs
+  two layers up).
 - **Leaf bushes are a third feature type.** `better_forests:leaf_bush` places a connected
   cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground; the matrix decides
   how many attempts each biome gets.

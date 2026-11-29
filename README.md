@@ -117,11 +117,12 @@ canopy.
 
 **The temperate oaks**: the `temperate_broadleaf_forest` biome has its own oak selector. Its
 four wide-canopy variants are the forest bands one block taller (trunk bases 7/9/11/13), plus a
-rare bell (`better_forests:bell_canopy_oak`, 2% of oaks): a 16..18 straight trunk under a
-bell-shaped crown — an open ring lip at the bottom, a linear taper to a single ring at the top,
-and one leaf above the trunk as the knob. The lip is hollow around the trunk, so the trunk
-shows through the bell. The forest, flower forest and birch forests keep the original oak and
-birch selectors.
+frequent bell (`better_forests:bell_canopy_oak`, 8% of oaks): a 16..19 straight trunk under a
+round bell crown — an open ring lip at the bottom, an elliptical shoulder to a flat two-layer
+cap, and one leaf above the trunk as the knob. Four short branch logs sit two layers above the
+lip, hidden under the closed layer over the mouth, so the wide rim stays within the leaf-decay
+bound. The lip is hollow around the trunk, so the trunk shows through the bell. The forest,
+flower forest and birch forests keep the original oak and birch selectors.
 
 **Fallen trunks**: the composites carry none any more — the `fallen_trunks` knob owns them.
 Each of its 100 shipped units is a copy of a fallen-trunk placed feature (a 5:1 oak:birch
