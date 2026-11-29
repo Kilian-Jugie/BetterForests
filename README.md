@@ -112,6 +112,14 @@ the belt over the suspenders — grows the canopy leaves `persistent: true`, so 
 stands exactly as generated, for good. The distance still matters for the look: the dropped
 far cells are what keep the rim ragged.
 
+**Leaf bushes**: `better_forests:leaf_bush` is a third feature type: a connected cluster of
+persistent oak leaves sitting on the ground — 2..3 leaves for a small bush (a pair or an L),
+5..6 for a big one (a 2×2 patch with one or two leaves above). Two placed features add them
+to `minecraft:forest` only for now, frequently: count 8 small and 4 big per chunk at
+`MOTION_BLOCKING_NO_LEAVES` (leaf-proof, so they sit under the custom canopies); a bush may
+take the place of floor plants or leaf litter. Bushes place no logs; every leaf is passable
+like any other.
+
 The trees swap works the same way in fifths: vanilla's composite tree placed features come out
 of forest and flower_forest, and `oak_trees` units go in — each a copy of the custom composite
 (the custom birch share and the four custom oak variants) at a fifth of vanilla's attempt

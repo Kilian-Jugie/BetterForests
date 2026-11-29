@@ -17,7 +17,8 @@
 //! does not matter. The trees are a swap: vanilla's forest/flower composites go out, the
 //! custom-composite units come in; the birch forests swap their own vanilla features for the
 //! custom birches at vanilla's frequency; dappled forest, dark forest and pale garden keep
-//! their vanilla trees. `docs/data.md` maps the files; `AGENTS.md` lists the build's quirks.
+//! their vanilla trees. The leaf bushes are unconditional (no knob yet) and run last, in
+//! `minecraft:forest` only. `docs/data.md` maps the files; `AGENTS.md` lists the build's quirks.
 use crate::config::{Config, FALLEN_UNITS, OAK_UNITS, UNITS};
 use mod_api::{BiomeModifier, BiomeModifierOperation, Registrar};
 
@@ -52,6 +53,7 @@ pub(crate) fn declare(r: &mut dyn Registrar, config: &Config) {
     litter(r, config.leaf_litter);
     trees(r, config.oak_trees);
     fallen_trunks(r, config.fallen_trunks);
+    bushes(r);
 }
 
 /// One addition of a `better_forests:<id>` placed feature to `biomes` in `vegetal_decoration`.
@@ -196,6 +198,19 @@ fn fallen_trunks(r: &mut dyn Registrar, value: u32) {
                 format!("fallen_unit_{unit}"),
                 &["minecraft:forest", "minecraft:flower_forest"],
             ),
+        );
+    }
+}
+
+/// Leaf bushes: `small_bush_patch` (2–3 leaves) and `big_bush_patch` (5–6) on the forest
+/// floor, frequent and limited to `minecraft:forest` for now. Declared after the trees so the
+/// bushes fill the floor the trees left free.
+fn bushes(r: &mut dyn Registrar) {
+    for patch in ["small_bush_patch", "big_bush_patch"] {
+        declare_one(
+            r,
+            &format!("add_{patch}"),
+            add(patch.to_string(), &["minecraft:forest"]),
         );
     }
 }

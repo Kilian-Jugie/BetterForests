@@ -31,6 +31,15 @@ models are not. In the saved regions:
 - `minecraft:birch_forest`: custom birches only, 10..22; no vanilla 5..7 birches.
 - The only `persistent=false` leaves were in untouched biomes (plains, taiga, beach).
 
+## Leaf bushes (0.1.32)
+
+Bush leaves are the only oak leaves written `persistent=true` at `distance=7`; the tree types
+place 1..6 (the decay BFS drops anything further) and vanilla leaves are `persistent=false`.
+That makes them countable exactly. In the seed-7 world, forest chunks hold a median of **6
+bushes** (count 8 small + 4 big attempts); the cluster sizes are the intended **2..3** (448
+clusters) and **5..6** (204); the rest are single leaves on slopes and adjacent bushes that
+merged in the count. The region-at-a-time counter peaks at **220 MiB** RSS.
+
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
 Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of

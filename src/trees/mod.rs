@@ -23,21 +23,10 @@
 mod birch;
 mod oak;
 
-use mod_api::{
-    BlockKey, BlockUpdateFlags, DatapackField, DatapackFieldKind, DatapackValue, FeatureContext,
-    FeatureError, Registrar,
-};
+use mod_api::{BlockKey, BlockUpdateFlags, FeatureContext, Registrar};
 use std::collections::{HashMap, VecDeque};
 
-/// The dirt tag's common ground members, for the by-name ground check.
-const DIRT_GROUND: &[&str] = &[
-    "minecraft:grass_block",
-    "minecraft:dirt",
-    "minecraft:coarse_dirt",
-    "minecraft:podzol",
-    "minecraft:mud",
-    "minecraft:moss_block",
-];
+use crate::common::DIRT_GROUND;
 
 /// Registers `better_forests:wide_canopy_oak` and `better_forests:columnar_birch` with their
 /// schemas. Both share the litter block and the replaceable tag; only the log and leaves differ.
@@ -68,27 +57,6 @@ pub(crate) fn register(r: &mut dyn Registrar) {
             replaceable,
         },
     );
-}
-
-/// One integer field of a custom tree's config, or the error for a malformed entry.
-fn tree_field(context: &dyn FeatureContext, name: &str) -> Result<i32, FeatureError> {
-    match context.config().get(name) {
-        Some(DatapackValue::Int(value)) => Ok(*value as i32),
-        _ => Err(FeatureError::new(std::io::Error::other(format!(
-            "{name} was not decoded"
-        )))),
-    }
-}
-
-/// Vanilla's ground rule: the block below the trunk is dirt-tag ground. (The pinned build's
-/// `block_in_tag` answers false for everything in the decoration context, so the check goes by
-/// block name over the dirt tag's common members.)
-fn on_dirt_ground(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool {
-    let below = [origin[0], origin[1] - 1, origin[2]];
-    context
-        .block(below)
-        .and_then(|state| context.metadata().name(state.block()).ok())
-        .is_some_and(|name| DIRT_GROUND.contains(&name))
 }
 
 /// The spacing rule: another tree's trunk within three blocks horizontally (at any of the
@@ -240,9 +208,4 @@ fn place_litter(context: &mut dyn FeatureContext, origin: [i32; 3], litter: Bloc
             context.set_block(pos, state, known_shape);
         }
     }
-}
-
-/// One integer field of a tree's data schema, with its default.
-fn int_field(name: &'static str, min: i64, max: i64, default: i64) -> DatapackField {
-    DatapackField::with_default(name, DatapackFieldKind::Int { min, max }, DatapackValue::Int(default))
 }

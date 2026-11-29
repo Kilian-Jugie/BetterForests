@@ -24,6 +24,8 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
+| `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
+| `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
 | `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
 | `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
@@ -49,6 +51,10 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `FeatureType::place`; the configured features only carry their config fields. The shared
   pipeline builds a plan (`logs`, `canopy`), runs a BFS for leaf-decay distance, then places
   logs → leaves (`persistent: true`) → litter.
+- **Leaf bushes are a third feature type.** `better_forests:leaf_bush` places a connected
+  cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground. Two placed patches
+  (`small_bush_patch`, count 8; `big_bush_patch`, count 4) are added to `minecraft:forest`
+  only, after the trees. No knob yet.
 - **Worldgen loads once per run**: config edits and worldgen changes need a restart and a
   **new world** (existing chunks keep their trees).
 
@@ -91,6 +97,7 @@ not.
 
 ## Verify
 
-`docs/verification.md` has the offscreen recipe and save-analysis commands. Fast check: in a
+`docs/verification.md` has the offscreen recipe and save-analysis commands. Fast checks: in a
 new world, saved `minecraft:oak_leaves` and `birch_leaves` in forest and birch_forest must all
-be `persistent=true`; a `persistent=false` one means a vanilla tree model leaked back in.
+be `persistent=true`; a `persistent=false` one means a vanilla tree model leaked back in. Bush
+leaves are the only oak leaves at `distance=7` (trees use 1..6), so count bushes on them.

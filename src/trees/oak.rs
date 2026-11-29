@@ -8,7 +8,8 @@
 //! Data: `oak_variant_{short,medium,tall,giant}.json`, selected by `oak_height_variants.json`.
 use mod_api::{BlockKey, DatapackField, FeatureContext, FeatureError, FeatureType};
 
-use super::{crowded_by_trunks, int_field, on_dirt_ground, place_litter, place_tree_plan, tree_field};
+use crate::common::{field, int_field, on_dirt_ground};
+use super::{crowded_by_trunks, place_litter, place_tree_plan};
 
 pub(super) struct WideCanopyOak {
     pub(super) log: BlockKey,
@@ -33,10 +34,10 @@ impl FeatureType for WideCanopyOak {
         context: &mut dyn FeatureContext,
         origin: [i32; 3],
     ) -> Result<bool, FeatureError> {
-        let trunk_base = tree_field(context, "trunk_base")?;
-        let trunk_rand = tree_field(context, "trunk_rand")?;
-        let radius = tree_field(context, "canopy_radius")?;
-        let skirt = tree_field(context, "skirt")?;
+        let trunk_base = field(context, "trunk_base")?;
+        let trunk_rand = field(context, "trunk_rand")?;
+        let radius = field(context, "canopy_radius")?;
+        let skirt = field(context, "skirt")?;
 
         if !on_dirt_ground(context, origin) || crowded_by_trunks(context, origin) {
             return Ok(false);

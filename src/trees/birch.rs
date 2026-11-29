@@ -10,7 +10,8 @@
 //! `birch_height_variants.json`; the birch forests place that selector directly.
 use mod_api::{BlockKey, DatapackField, FeatureContext, FeatureError, FeatureType};
 
-use super::{crowded_by_trunks, int_field, on_dirt_ground, place_litter, place_tree_plan, tree_field};
+use crate::common::{field, int_field, on_dirt_ground};
+use super::{crowded_by_trunks, place_litter, place_tree_plan};
 
 pub(super) struct ColumnarBirch {
     pub(super) log: BlockKey,
@@ -35,10 +36,10 @@ impl FeatureType for ColumnarBirch {
         context: &mut dyn FeatureContext,
         origin: [i32; 3],
     ) -> Result<bool, FeatureError> {
-        let trunk_base = tree_field(context, "trunk_base")?;
-        let trunk_rand = tree_field(context, "trunk_rand")?;
-        let crown_start = tree_field(context, "crown_start")?;
-        let radius = tree_field(context, "crown_radius")?;
+        let trunk_base = field(context, "trunk_base")?;
+        let trunk_rand = field(context, "trunk_rand")?;
+        let crown_start = field(context, "crown_start")?;
+        let radius = field(context, "crown_radius")?;
 
         if !on_dirt_ground(context, origin) || crowded_by_trunks(context, origin) {
             return Ok(false);

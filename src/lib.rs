@@ -6,10 +6,12 @@
 //! |---|---|
 //! | [`config`] | the five knobs, defaults/caps, the TOML reader and its tests |
 //! | [`worldgen`] | biome modifiers: unit declarations per knob and the vanilla swaps |
-//! | [`trees`] | the two custom feature types (`wide_canopy_oak`, `columnar_birch`) and their shared plan → place pipeline |
+//! | [`trees`] | the two custom tree feature types and their shared plan → place pipeline |
+//! | [`bushes`] | the leaf-bush feature type (2–3- and 5–6-leaf clusters) |
+//! | [`common`] | shared feature-type helpers: config readers, schema int field, dirt-ground rule |
 //! | [`leaves`] | the `collision_shape` part that makes every leaf block passable |
 //!
-//! `register` below is the whole wiring: load config → register tree types → register the
+//! `register` below is the whole wiring: load config → register feature types → register the
 //! leaf part → declare biome modifiers.
 //!
 //! Data lives under `data/better_forests/worldgen/`; `docs/data.md` maps
@@ -20,6 +22,8 @@
 //! The game build is pinned in `sunrise-mod.toml` (`ba1f24e`); collision parts need a build
 //! with upstream #5089/#5094 (2026-11-23+). Worldgen loads once per run: config edits and
 //! worldgen changes only reach new worlds after a restart.
+mod bushes;
+mod common;
 mod config;
 mod leaves;
 mod trees;
@@ -35,6 +39,7 @@ impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, cx: &RegistrationContext) {
         let config = config::load(cx);
         trees::register(r);
+        bushes::register(r);
         leaves::register(r);
         worldgen::declare(r, &config);
     }

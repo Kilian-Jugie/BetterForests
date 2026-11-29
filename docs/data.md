@@ -14,6 +14,8 @@ generated at runtime. `../AGENTS.md` explains the biome modifiers that point at 
 | `trees_birch_and_tall_oak.json` | forest composite: 20% birch selector, default oak selector |
 | `trees_flower_forest_tall_oak.json` | flower-forest composite (same mix) |
 | `fallen_trunk.json` | fallen oak/birch selector used by the fallen units |
+| `leaf_bush_small.json` | `better_forests:leaf_bush` with `min_leaves` 2, `max_leaves` 3 |
+| `leaf_bush_big.json` | `better_forests:leaf_bush` with `min_leaves` 5, `max_leaves` 6 |
 
 ## `placed_feature/` — placed features
 
@@ -37,6 +39,7 @@ The non-unit files are the placed mirrors and the two birch-forest swaps:
 | `birch_forest_trees` | custom birches at vanilla's `trees_birch` placement (birch_forest) |
 | `old_growth_birch_trees` | custom birches at vanilla's `birch_tall` placement (old_growth_birch_forest) |
 | `fallen_oak`, `fallen_birch` | the 5:1 selector inside the fallen units |
+| `small_bush_patch`, `big_bush_patch` | leaf bushes on the forest floor: count 8 small + 4 big per chunk, `minecraft:forest` only |
 
 ## Rules
 
