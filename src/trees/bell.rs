@@ -5,8 +5,9 @@
 //! round bell silhouette: an elliptical shoulder from the lip up to a wide, flat cap (at least
 //! half the mouth radius). Above the cap, a ragged three-step crown (radius 3, then 2, then 1)
 //! rounds the join where the trunk meets the crown, so the top does not end in a hard disc.
-//! The lip is a three-cell ring (the mouth is open around the trunk) and the layer above
-//! closes the bell.
+//! Below the lip, a ragged three-step collar (radius 3, then 2, then 1) gathers leaves around
+//! the trunk, so the underside does not end in a flat ring either. The lip is a three-cell
+//! ring (the mouth is open around the trunk) and the layer above closes the bell.
 //!
 //! Four **branch arms** two layers above the lip (vanilla fancy-oak style, oak_log at
 //! `axis: x`/`z`) reach into the bell wall: the decay BFS runs through leaves only, so without
@@ -97,6 +98,23 @@ impl FeatureType for BellCanopyOak {
                         continue;
                     }
                     canopy.push([dx, y, dz]);
+                }
+            }
+        }
+        // A ragged three-step collar below the lip rounds the underside: leaves gather around
+        // the trunk, so the bell does not end in a flat ring.
+        for (drop, radius, keep) in [(1, 3, 3), (2, 2, 3), (3, 1, 3)] {
+            let r2 = radius * radius;
+            for dx in -(radius as i32)..=radius as i32 {
+                for dz in -(radius as i32)..=radius as i32 {
+                    let dist = dx * dx + dz * dz;
+                    if dist == 0 || dist > r2 {
+                        continue;
+                    }
+                    if context.random().next_int_bound(keep) == 0 {
+                        continue;
+                    }
+                    canopy.push([dx, lip_y - drop, dz]);
                 }
             }
         }

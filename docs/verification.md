@@ -106,6 +106,15 @@ hard flat disc. The tip leaves stay within the six-step decay bound (the trunk t
 three steps below them). In an isolated placed tree: cap radius 4 at `top`, crown radii 3/2/1
 above it, and every leaf at distance 1..6.
 
+## Rounded underside (0.1.38)
+
+Below the lip, a ragged three-step collar gathers leaves around the trunk: radius 3 at
+`lip-1`, radius 2 at `lip-2`, and radius 1 at `lip-3`, with cells dropped 1 in 3. The bottom
+now tapers down toward the trunk instead of ending in one flat ring. The collar leaves are
+1–3 steps from the trunk, so they stay supported; the outer lip and mouth are unchanged. In an
+isolated placed tree (19 trunk): lip radius 7 at `lip`, collar radii 3/2/1 at `lip-1/-2/-3`
+(21/11/2 leaves), and every leaf at distance 1..6.
+
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
 Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of
