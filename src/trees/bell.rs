@@ -6,8 +6,9 @@
 //! half the mouth radius). Above the cap, a ragged three-step crown (radius 3, then 2, then 1)
 //! rounds the join where the trunk meets the crown, so the top does not end in a hard disc.
 //! Below the lip, a ragged three-step collar (radius 3, then 2, then 1) gathers leaves around
-//! the trunk, so the underside does not end in a flat ring either. The lip is a three-cell
-//! ring (the mouth is open around the trunk) and the layer above closes the bell.
+//! the trunk, so the underside does not end in a flat ring either. Its top layer sits at the
+//! lip itself: the canopy closes one block higher at the mouth, so starting the collar below
+//! the lip would leave a one-block gap between the two.
 //!
 //! Four **branch arms** two layers above the lip (vanilla fancy-oak style, oak_log at
 //! `axis: x`/`z`) reach into the bell wall: the decay BFS runs through leaves only, so without
@@ -101,9 +102,11 @@ impl FeatureType for BellCanopyOak {
                 }
             }
         }
-        // A ragged three-step collar below the lip rounds the underside: leaves gather around
-        // the trunk, so the bell does not end in a flat ring.
-        for (drop, radius, keep) in [(1, 3, 3), (2, 2, 3), (3, 1, 3)] {
+        // A ragged three-step collar rounds the underside: leaves gather around the trunk, so
+        // the bell does not end in a flat ring. The top layer shares the lip's layer because
+        // the canopy closes one block higher over the mouth; one layer lower would leave a
+        // one-block gap against that step.
+        for (drop, radius, keep) in [(0, 3, 3), (1, 2, 3), (2, 1, 3)] {
             let r2 = radius * radius;
             for dx in -(radius as i32)..=radius as i32 {
                 for dz in -(radius as i32)..=radius as i32 {

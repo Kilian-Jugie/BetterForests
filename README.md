@@ -121,11 +121,11 @@ frequent bell (`better_forests:bell_canopy_oak`, 8% of oaks): a 16..19 straight 
 round bell crown — an open ring lip at the bottom, an elliptical shoulder to a flat two-layer
 cap, then a ragged three-step crown (radius 3 → 2 → 1) where the trunk meets the crown, so the
 top does not end in a hard disc. Below the lip, a matching three-step collar gathers leaves
-around the trunk, so the underside is rounded too instead of a flat ring. Four short branch
-logs sit two layers above the lip, hidden under the closed layer over the mouth, so the wide
-rim stays within the leaf-decay bound. The lip is hollow around the trunk, so the trunk shows
-through the bell. The forest, flower forest and birch forests keep the original oak and birch
-selectors.
+around the trunk, starting at the lip itself so it meets the one-block step where the canopy
+closes over the mouth; the underside is rounded instead of a flat ring. Four short branch logs
+sit two layers above the lip, hidden under the closed layer over the mouth, so the wide rim
+stays within the leaf-decay bound. The collar surrounds the trunk, which continues below it.
+The forest, flower forest and birch forests keep the original oak and birch selectors.
 
 **Fallen trunks**: the composites carry none any more — the `fallen_trunks` knob owns them.
 Each of its 100 shipped units is a copy of a fallen-trunk placed feature (a 5:1 oak:birch

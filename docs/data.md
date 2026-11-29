@@ -12,7 +12,7 @@ generated at runtime. `../AGENTS.md` explains the biome modifiers that point at 
 | `birch_variant_{short,medium,tall,giant}.json` | `better_forests:columnar_birch` configs (trunk base/rand, crown start/radius) |
 | `birch_height_variants.json` | random selector over the four birches; the `birch_trees` units' feature |
 | `temperate_oak_variant_{short,medium,tall,giant}.json` | the four temperate oaks: the forest variants one block taller |
-| `temperate_oak_bell.json` | `better_forests:bell_canopy_oak`: the bell (trunk 16..19, mouth radius 7, bell height 9, ragged three-step crown above the flat cap and collar below the lip) |
+| `temperate_oak_bell.json` | `better_forests:bell_canopy_oak`: the bell (trunk 16..19, mouth radius 7, bell height 9, ragged three-step crown above the flat cap and a collar starting at the lip) |
 | `temperate_oak_variants.json` | random selector: 8% bell, then the four temperate oaks; the `temperate_oak` units' feature |
 | `leaf_bush_small.json` | `better_forests:leaf_bush` with `min_leaves` 2, `max_leaves` 3 |
 | `leaf_bush_big.json` | `better_forests:leaf_bush` with `min_leaves` 5, `max_leaves` 6 |

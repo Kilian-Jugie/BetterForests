@@ -113,7 +113,18 @@ Below the lip, a ragged three-step collar gathers leaves around the trunk: radiu
 now tapers down toward the trunk instead of ending in one flat ring. The collar leaves are
 1–3 steps from the trunk, so they stay supported; the outer lip and mouth are unchanged. In an
 isolated placed tree (19 trunk): lip radius 7 at `lip`, collar radii 3/2/1 at `lip-1/-2/-3`
-(21/11/2 leaves), and every leaf at distance 1..6.
+(21/11/2 leaves), and every leaf at distance 1..6. (Superseded by 0.1.39, which raises the
+collar to meet the mouth step.)
+
+## Collar meets the mouth step (0.1.39)
+
+The canopy closes one block above the lip over the mouth, so the 0.1.38 collar, starting at
+`lip-1`, left the mouth layer of air between the collar and the closed centre — a one-block
+gap. The collar now starts at the lip: radius 3 at `lip`, radius 2 at `lip-1`, radius 1 at
+`lip-2`, still ragged. Its top layer is adjacent both to the lip ring and to the closed layer
+above, so the join has no systematic gap. In an isolated placed tree (19 trunk): 103 leaves at
+the lip layer (88 lip + 15 collar), 7 at `lip-1`, 4 at `lip-2`, and every leaf at distance
+1..6.
 
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
