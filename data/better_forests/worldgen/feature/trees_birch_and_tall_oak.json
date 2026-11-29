@@ -4,7 +4,7 @@
  "features": [
   {
    "chance": 0.2,
-   "feature": "minecraft:birch_bees_0002_leaf_litter"
+   "feature": "better_forests:birch_height_variants"
   },
   {
    "chance": 0.1,

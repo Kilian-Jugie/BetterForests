@@ -1,25 +1,24 @@
 //! BetterForests: makes the vegetation that generates in forest biomes configurable, read
-//! from `config/better_forests.toml` at registration. Three knobs, all in units of vanilla's
+//! from `config/better_forests.toml` at registration. Five knobs, all in units of vanilla's
 //! own placement shapes — a knob's value is how many vanilla-worths of that vegetation generate:
 //!
 //! - `grass` — the short-grass patches (`patch_grass_forest` in forest, birch_forest,
 //!   old_growth_birch_forest, dappled_forest, dark_forest and pale_garden;
-//!   `patch_grass_badlands` in flower_forest). 1 is vanilla (the default is 5), 0 removes them.
+//!   `patch_grass_badlands` in flower_forest). 1 is vanilla (the default is 4), 0 removes them.
 //! - `tall_grass` — extra patches of the two-block tall grass; vanilla gives the forest biomes
-//!   none, so 0 (the default) is vanilla.
+//!   none, so 0 is vanilla and the default is 6.
 //! - `leaf_litter` — the leaf-litter patch (`patch_leaf_litter`; forest's own litter comes from
 //!   its tree feature, whose composites bake it in and which no data file can reach). 1 is
-//!   vanilla, 0 removes the patch, the default is 1.
+//!   vanilla, 0 removes the patch (the default).
 //! - `fallen_trunks` — the dead trunks lying on the forest floor (vanilla's `fallen_oak_tree`
 //!   and `fallen_birch_tree`, in vanilla's 5:1 ratio), in fifths of vanilla's frequency: 5 is
 //!   vanilla (the default), 0 removes them, 100 is twenty times vanilla — the cap is wide for
 //!   extreme tests. They generate only in forest and flower_forest, where vanilla's generated.
-//! - `oak_trees` — the oak trees' generation frequency, in fifths of vanilla's: 5 is vanilla
-//!   (the default), 0 removes them, 40 is eight times vanilla. The trees are the taller oaks
-//!   (vanilla's oak shapes with the plain oak's trunk at 7..10 blocks instead of 4..6 and both
-//!   oaks' foliage radius at 3 instead of 2), generating only in forest and flower_forest — the
-//!   biomes vanilla's oaks already generate in — with vanilla's bees and under-tree litter,
-//!   the birch share beside them.
+//! - `oak_trees` — the forest trees' generation frequency, in fifths of vanilla's: 5 is vanilla
+//!   (the default), 0 removes them, 40 is eight times vanilla. The trees are custom: wide,
+//!   filled, ragged oaks in four height bands, and a birch share of very long straight trunks
+//!   under narrow, airy crowns that start low and run up the trunk. Both keep vanilla's ground
+//!   rule and under-tree litter.
 //!
 //! Each knob ships 8 "unit" placed features — vanilla's own placement shapes and filters — and
 //! the register hook declares one `declare_biome_modifier` per unit used beside vanilla's patch,
@@ -34,6 +33,7 @@ use mod_api::{
     DatapackField, DatapackFieldKind, DatapackValue, FeatureContext, FeatureError, FeatureType,
     Hooks, LoopContext, Registrar, RegistrationContext,
 };
+use std::collections::{HashMap, VecDeque};
 
 /// The mod's config file, in the game's `config/` folder.
 const CONFIG_FILE: &str = "better_forests.toml";
@@ -86,6 +86,179 @@ const DIRT_GROUND: &[&str] = &[
     "minecraft:moss_block",
 ];
 
+/// One integer field of a custom tree's config, or the error for a malformed entry.
+fn tree_field(context: &dyn FeatureContext, name: &str) -> Result<i32, FeatureError> {
+    match context.config().get(name) {
+        Some(DatapackValue::Int(value)) => Ok(*value as i32),
+        _ => Err(FeatureError::new(std::io::Error::other(format!(
+            "{name} was not decoded"
+        )))),
+    }
+}
+
+/// Vanilla's ground rule: the block below the trunk is dirt-tag ground. (The pinned build's
+/// `block_in_tag` answers false for everything in the decoration context, so the check goes by
+/// block name over the dirt tag's common members.)
+fn on_dirt_ground(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool {
+    let below = [origin[0], origin[1] - 1, origin[2]];
+    context
+        .block(below)
+        .and_then(|state| context.metadata().name(state.block()).ok())
+        .is_some_and(|name| DIRT_GROUND.contains(&name))
+}
+
+/// The spacing rule: another tree's trunk within three blocks horizontally (at any of the
+/// heights the neighbouring tree could occupy) crowds this anchor out. The frozen terrain
+/// anchor removed the heightmap's own spacing, so each custom type enforces its own — trunks
+/// stay 1-wide and apart at any density.
+fn crowded_by_trunks(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool {
+    for dx in -3..=3 {
+        for dz in -3..=3 {
+            if dx == 0 && dz == 0 {
+                continue;
+            }
+            for dy in -3..=6 {
+                let probe = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
+                if context
+                    .block(probe)
+                    .and_then(|state| context.metadata().name(state.block()).ok())
+                    .is_some_and(|name| name == "minecraft:oak_log" || name == "minecraft:birch_log")
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// The decay pass: vanilla sheds any leaf more than six leaf-graph steps from a log (the graph
+/// runs through leaves only). The plan's distances are computed exactly, so a leaf that would
+/// shed is simply never placed; the rest are placed at their true distance and stand.
+fn leaf_distances(logs: &[[i32; 3]], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u8> {
+    let mut dist: HashMap<[i32; 3], u8> = logs.iter().map(|cell| (*cell, 0u8)).collect();
+    let mut queue: VecDeque<[i32; 3]> = logs.iter().copied().collect();
+    while let Some(cell) = queue.pop_front() {
+        let d = dist[&cell] + 1;
+        let [dx, dy, dz] = cell;
+        for neighbour in [
+            [dx + 1, dy, dz],
+            [dx - 1, dy, dz],
+            [dx, dy + 1, dz],
+            [dx, dy - 1, dz],
+            [dx, dy, dz + 1],
+            [dx, dy, dz - 1],
+        ] {
+            if dist.contains_key(&neighbour) || !canopy.contains(&neighbour) {
+                continue;
+            }
+            dist.insert(neighbour, d);
+            queue.push_back(neighbour);
+        }
+    }
+    dist
+}
+
+/// Places the plan's logs, then its leaves at their decay distance. A blocked position is
+/// skipped, not fatal — the dense forest's earlier canopies must not strip a later tree of the
+/// rest of its shape. Returns whether anything was placed.
+fn place_tree_plan(
+    context: &mut dyn FeatureContext,
+    origin: [i32; 3],
+    log: BlockKey,
+    leaves: BlockKey,
+    replaceable: mod_api::TagKey,
+    logs: &[[i32; 3]],
+    canopy: &[[i32; 3]],
+) -> bool {
+    let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
+    let known_shape = flags | BlockUpdateFlags::KNOWN_SHAPE;
+    let dist = leaf_distances(logs, canopy);
+    let mut placed = false;
+    for &[dx, dy, dz] in logs {
+        let pos = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
+        let axis = if dz == 0 && dx == 0 {
+            "y"
+        } else if dz == 0 {
+            "x"
+        } else {
+            "z"
+        };
+        let state = context.state_with(log, &[("axis", axis)]);
+        let free = context.block(pos).is_some_and(|block| context.is_air(block))
+            || context.block_in_tag(pos, replaceable) == Some(true);
+        if free && context.set_block(pos, state, flags) {
+            placed = true;
+        }
+    }
+    for cell in canopy {
+        let Some(d) = dist.get(cell).copied() else {
+            continue; // unreachable or beyond six steps: would shed
+        };
+        if d > 6 {
+            continue;
+        }
+        let pos = [origin[0] + cell[0], origin[1] + cell[1], origin[2] + cell[2]];
+        if !context.block(pos).is_some_and(|block| context.is_air(block)) {
+            continue;
+        }
+        let d_text = d.to_string();
+        let state = context.state_with(
+            leaves,
+            &[("distance", d_text.as_str()), ("persistent", "true"), ("waterlogged", "false")],
+        );
+        if context.set_block(pos, state, known_shape) {
+            placed = true;
+        }
+    }
+    placed
+}
+
+/// The under-tree litter, in vanilla's place_on_ground spirit: some of the 3x3 ground columns
+/// around the trunk get leaf litter on their surface.
+fn place_litter(context: &mut dyn FeatureContext, origin: [i32; 3], litter: BlockKey) {
+    let known_shape = BlockUpdateFlags::NEIGHBORS
+        | BlockUpdateFlags::CLIENTS
+        | BlockUpdateFlags::KNOWN_SHAPE;
+    for dx in -1..=1 {
+        for dz in -1..=1 {
+            if dx == 0 && dz == 0 {
+                continue;
+            }
+            let x = origin[0] + dx;
+            let z = origin[2] + dz;
+            // The floor under the canopy: the heightmap that skips leaves.
+            let Some(surface) =
+                context.height(mod_api::HeightmapType::MotionBlockingNoLeaves, x, z)
+            else {
+                continue;
+            };
+            if context
+                .block([x, surface, z])
+                .and_then(|state| context.metadata().name(state.block()).ok())
+                .is_none_or(|name| !DIRT_GROUND.contains(&name))
+            {
+                continue; // the ground under the litter must be dirt-tag
+            }
+            let pos = [x, surface + 1, z];
+            if !context.block(pos).is_some_and(|block| context.is_air(block)) {
+                continue;
+            }
+            if context.random().next_int_bound(2) == 0 {
+                continue;
+            }
+            let facing = ["north", "south", "east", "west"]
+                [context.random().next_int_bound(4) as usize];
+            let amount = (1 + context.random().next_int_bound(2)).to_string();
+            let state = context.state_with(
+                litter,
+                &[("facing", facing), ("segment_amount", amount.as_str())],
+            );
+            context.set_block(pos, state, known_shape);
+        }
+    }
+}
+
 /// The knob values, clamped to what the shipped units can apply.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Config {
@@ -136,55 +309,14 @@ impl FeatureType for WideCanopyOak {
         context: &mut dyn FeatureContext,
         origin: [i32; 3],
     ) -> Result<bool, FeatureError> {
-        let field = |name: &str| -> Result<i32, FeatureError> {
-            match context.config().get(name) {
-                Some(DatapackValue::Int(value)) => Ok(*value as i32),
-                _ => Err(FeatureError::new(std::io::Error::other(format!(
-                    "{name} was not decoded"
-                )))),
-            }
-        };
-        let trunk_base = field("trunk_base")?;
-        let trunk_rand = field("trunk_rand")?;
-        let radius = field("canopy_radius")?;
-        let skirt = field("skirt")?;
+        let trunk_base = tree_field(context, "trunk_base")?;
+        let trunk_rand = tree_field(context, "trunk_rand")?;
+        let radius = tree_field(context, "canopy_radius")?;
+        let skirt = tree_field(context, "skirt")?;
 
-        // Vanilla's ground rule: the block below the trunk is dirt-tag ground. (The pinned
-        // build's `block_in_tag` answers false for everything in the decoration context, so
-        // the check goes by block name over the dirt tag's common members.)
-        let below = [origin[0], origin[1] - 1, origin[2]];
-        let ground_ok = context
-            .block(below)
-            .and_then(|state| context.metadata().name(state.block()).ok())
-            .is_some_and(|name| DIRT_GROUND.contains(&name));
-        if !ground_ok {
+        if !on_dirt_ground(context, origin) || crowded_by_trunks(context, origin) {
             return Ok(false);
         }
-
-        // The spacing rule: another tree's trunk within three blocks horizontally (at any of
-        // the heights the neighbouring tree could occupy) crowds this anchor out. The frozen
-        // terrain anchor removed the heightmap's own spacing, so the type enforces its own —
-        // trunks stay 1-wide and apart at any density.
-        for dx in -3..=3 {
-            for dz in -3..=3 {
-                if dx == 0 && dz == 0 {
-                    continue;
-                }
-                for dy in -3..=6 {
-                    let probe = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
-                    if context
-                        .block(probe)
-                        .and_then(|state| context.metadata().name(state.block()).ok())
-                        .is_some_and(|name| name == "minecraft:oak_log" || name == "minecraft:birch_log")
-                    {
-                        return Ok(false);
-                    }
-                }
-            }
-        }
-
-        let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
-        let known_shape = flags | BlockUpdateFlags::KNOWN_SHAPE;
 
         // The tree plan, in relative coordinates (dx, dy from origin, dz), built before any
         // placement so the leaves' decay distances can be computed exactly: a 1-wide trunk,
@@ -248,123 +380,86 @@ impl FeatureType for WideCanopyOak {
             }
         }
 
-        // The decay pass: vanilla sheds any leaf more than six leaf-graph steps from a log
-        // (the graph runs through leaves only). The plan's distances are computed exactly, so
-        // a leaf that would shed is simply never placed; the rest are placed at their true
-        // distance and stand.
-        let mut dist: std::collections::HashMap<[i32; 3], u8> =
-            logs.iter().map(|cell| (*cell, 0u8)).collect();
-        let mut queue: std::collections::VecDeque<[i32; 3]> = logs.iter().copied().collect();
-        while let Some(cell) = queue.pop_front() {
-            let d = dist[&cell] + 1;
-            let [dx, dy, dz] = cell;
-            for neighbour in [
-                [dx + 1, dy, dz],
-                [dx - 1, dy, dz],
-                [dx, dy + 1, dz],
-                [dx, dy - 1, dz],
-                [dx, dy, dz + 1],
-                [dx, dy, dz - 1],
-            ] {
-                if dist.contains_key(&neighbour) || !canopy.contains(&neighbour) {
-                    continue;
-                }
-                dist.insert(neighbour, d);
-                queue.push_back(neighbour);
-            }
+        let placed = place_tree_plan(
+            context,
+            origin,
+            self.log,
+            self.leaves,
+            self.replaceable,
+            &logs,
+            &canopy,
+        );
+        place_litter(context, origin, self.litter);
+        Ok(placed)
+    }
+}
+
+/// The custom birch: a very long, straight trunk under a narrow, airy crown that starts low and
+/// runs up the trunk — a silver birch's column, which vanilla's blob foliage cannot express.
+struct ColumnarBirch {
+    log: BlockKey,
+    leaves: BlockKey,
+    litter: BlockKey,
+    /// The blocks a trunk log may replace (the `minecraft:replaceable` tag).
+    replaceable: mod_api::TagKey,
+}
+
+impl FeatureType for ColumnarBirch {
+    fn place(
+        &self,
+        context: &mut dyn FeatureContext,
+        origin: [i32; 3],
+    ) -> Result<bool, FeatureError> {
+        let trunk_base = tree_field(context, "trunk_base")?;
+        let trunk_rand = tree_field(context, "trunk_rand")?;
+        let crown_start = tree_field(context, "crown_start")?;
+        let radius = tree_field(context, "crown_radius")?;
+
+        if !on_dirt_ground(context, origin) || crowded_by_trunks(context, origin) {
+            return Ok(false);
         }
 
-        // Placement. A blocked position is skipped, not fatal — the dense forest's earlier
-        // canopies must not strip a later tree of the rest of its shape.
-        let mut placed = false;
-        let mut log_placed = 0u32;
-        let mut leaf_placed = 0u32;
-        for &[dx, dy, dz] in &logs {
-            let pos = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
-            let axis = if dz == 0 && dx == 0 {
-                "y"
-            } else if dz == 0 {
-                "x"
+        // A straight trunk, and a crown from `crown_start` to the top: the lowest and highest
+        // two layers thin to a single ring, the body keeps the configured radius, and the rim
+        // cells drop out by chance — airy like a silver birch, never wide.
+        let height = trunk_base + context.random().next_int_bound(trunk_rand + 1);
+        let top = height - 1;
+        let logs: Vec<[i32; 3]> = (0..height).map(|dy| [0, dy, 0]).collect();
+        let mut canopy: Vec<[i32; 3]> = Vec::new();
+        for dy in crown_start.min(top)..=top {
+            let from_top = top - dy;
+            let layer_radius = if from_top <= 1 || dy <= crown_start + 1 {
+                1
             } else {
-                "z"
+                radius
             };
-            let state = context.state_with(self.log, &[("axis", axis)]);
-            let free = context.block(pos).is_some_and(|block| context.is_air(block))
-                || context.block_in_tag(pos, self.replaceable) == Some(true);
-            if free && context.set_block(pos, state, flags) {
-                placed = true;
-                log_placed += 1;
+            let r2 = layer_radius * layer_radius;
+            for dx in -(layer_radius as i32)..=layer_radius as i32 {
+                for dz in -(layer_radius as i32)..=layer_radius as i32 {
+                    let dist = dx * dx + dz * dz;
+                    if dist > r2 {
+                        continue;
+                    }
+                    // The rim is ragged, and so are the thin ends: the crown stays airy.
+                    if dist * 3 >= r2 && context.random().next_int_bound(3) == 0 {
+                        continue;
+                    }
+                    canopy.push([dx, dy, dz]);
+                }
             }
         }
-        for cell in &canopy {
-            let Some(d) = dist.get(cell).copied() else {
-                continue; // unreachable or beyond six steps: would shed
-            };
-            if d > 6 {
-                continue;
-            }
-            let pos = [origin[0] + cell[0], origin[1] + cell[1], origin[2] + cell[2]];
-            if !context.block(pos).is_some_and(|block| context.is_air(block)) {
-                continue;
-            }
-            let d_text = d.to_string();
-            let state = context.state_with(
-                self.leaves,
-                &[("distance", d_text.as_str()), ("persistent", "true"), ("waterlogged", "false")],
-            );
-            if context.set_block(pos, state, known_shape) {
-                placed = true;
-                leaf_placed += 1;
-            }
-        }
-        if let Ok(mut f) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open("/home/kilian/dev/Rust/sunrise-ws/mods/.scratch/wco_calls.log")
-        {
-            use std::io::Write;
-            let _ = writeln!(f, "logs {log_placed} leaves {leaf_placed}");
-        }
+        canopy.push([0, top + 1, 0]); // the tip above the trunk
 
-        // The under-tree litter, in vanilla's place_on_ground spirit: some of the 3x3 ground
-        // columns around the trunk get leaf litter on their surface.
-        for dx in -1..=1 {
-            for dz in -1..=1 {
-                if dx == 0 && dz == 0 {
-                    continue;
-                }
-                let x = origin[0] + dx;
-                let z = origin[2] + dz;
-                // The floor under the canopy: the heightmap that skips leaves.
-                let Some(surface) =
-                    context.height(mod_api::HeightmapType::MotionBlockingNoLeaves, x, z)
-                else {
-                    continue;
-                };
-                if context
-                    .block([x, surface, z])
-                    .and_then(|state| context.metadata().name(state.block()).ok())
-                    .is_none_or(|name| !DIRT_GROUND.contains(&name))
-                {
-                    continue; // the ground under the litter must be dirt-tag
-                }
-                let pos = [x, surface + 1, z];
-                if !context.block(pos).is_some_and(|block| context.is_air(block)) {
-                    continue;
-                }
-                if context.random().next_int_bound(2) == 0 {
-                    continue;
-                }
-                let facing = ["north", "south", "east", "west"]
-                    [context.random().next_int_bound(4) as usize];
-                let amount = (1 + context.random().next_int_bound(2)).to_string();
-                let litter = context.state_with(
-                    self.litter,
-                    &[("facing", facing), ("segment_amount", amount.as_str())],
-                );
-                context.set_block(pos, litter, known_shape);
-            }
-        }
+        let placed = place_tree_plan(
+            context,
+            origin,
+            self.log,
+            self.leaves,
+            self.replaceable,
+            &logs,
+            &canopy,
+        );
+        place_litter(context, origin, self.litter);
         Ok(placed)
     }
 }
@@ -380,11 +475,14 @@ impl Hooks for Mod {
             "better_forests: grass {}, tall_grass {}, leaf_litter {}",
             config.grass, config.tall_grass, config.leaf_litter
         );
-        // The custom tree algorithm: a 1-wide oak trunk under a wide filled canopy with a
-        // ragged underside and a leaf skirt — vanilla blocks, vanilla's ground rule. The keys
-        // resolve before the registration call, which takes the registrar's only borrow.
+        // The custom tree algorithms: a 1-wide oak trunk under a wide filled canopy with a
+        // ragged underside and a leaf skirt, and a birch's long straight trunk under a narrow
+        // crown that starts low — vanilla blocks, vanilla's ground rule. The keys resolve before
+        // the registration calls, which take the registrar's only borrow.
         let log = r.block_key("minecraft:oak_log");
         let leaves = r.block_key("minecraft:oak_leaves");
+        let birch_log = r.block_key("minecraft:birch_log");
+        let birch_leaves = r.block_key("minecraft:birch_leaves");
         let litter = r.block_key("minecraft:leaf_litter");
         let schema = vec![
             DatapackField::with_default(
@@ -408,6 +506,28 @@ impl Hooks for Mod {
                 DatapackValue::Int(3),
             ),
         ];
+        let birch_schema = vec![
+            DatapackField::with_default(
+                "trunk_base",
+                DatapackFieldKind::Int { min: 1, max: 32 },
+                DatapackValue::Int(12),
+            ),
+            DatapackField::with_default(
+                "trunk_rand",
+                DatapackFieldKind::Int { min: 0, max: 16 },
+                DatapackValue::Int(4),
+            ),
+            DatapackField::with_default(
+                "crown_start",
+                DatapackFieldKind::Int { min: 1, max: 32 },
+                DatapackValue::Int(4),
+            ),
+            DatapackField::with_default(
+                "crown_radius",
+                DatapackFieldKind::Int { min: 1, max: 8 },
+                DatapackValue::Int(2),
+            ),
+        ];
         let replaceable = r.tag_key("minecraft:replaceable");
         r.register_feature_type(
             "wide_canopy_oak",
@@ -415,6 +535,16 @@ impl Hooks for Mod {
             WideCanopyOak {
                 log,
                 leaves,
+                litter,
+                replaceable,
+            },
+        );
+        r.register_feature_type(
+            "columnar_birch",
+            birch_schema,
+            ColumnarBirch {
+                log: birch_log,
+                leaves: birch_leaves,
                 litter,
                 replaceable,
             },
@@ -605,8 +735,9 @@ fn default_config() -> String {
          # (forest's own litter comes from its trees and stays).\n\
          leaf_litter = {}\n\
          \n\
-         # oak_trees: the oak trees' generation frequency in fifths of vanilla's: 5 is vanilla,\n\
-         # 0 removes them, 40 is eight times vanilla.\n\
+         # oak_trees: the forest trees' generation frequency in fifths of vanilla's\n\
+         # (the custom oaks and their birch share): 5 is vanilla, 0 removes them,\n\
+         # 40 is eight times vanilla.\n\
          oak_trees = {}\n\
          \n\
          # fallen_trunks: the dead trunks on the forest floor, in fifths of vanilla's rare\n\

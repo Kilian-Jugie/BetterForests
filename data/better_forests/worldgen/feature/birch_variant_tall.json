@@ -1,0 +1,7 @@
+{
+ "type": "better_forests:columnar_birch",
+ "trunk_base": 15,
+ "trunk_rand": 3,
+ "crown_start": 4,
+ "crown_radius": 2
+}

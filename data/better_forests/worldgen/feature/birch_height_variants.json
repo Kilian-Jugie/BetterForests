@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:random_selector",
+ "default": "better_forests:birch_variant_medium",
+ "features": [
+  {
+   "chance": 0.25,
+   "feature": "better_forests:birch_variant_short"
+  },
+  {
+   "chance": 0.4,
+   "feature": "better_forests:birch_variant_medium"
+  },
+  {
+   "chance": 0.25,
+   "feature": "better_forests:birch_variant_tall"
+  },
+  {
+   "chance": 0.1,
+   "feature": "better_forests:birch_variant_giant"
+  }
+ ]
+}

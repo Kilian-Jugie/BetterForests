@@ -32,8 +32,9 @@ leaf_litter = 0
 # rate: 5 is vanilla, 0 removes them, 100 is twenty times vanilla.
 fallen_trunks = 5
 
-# oak_trees: the oak trees' generation frequency in fifths of vanilla's:
-# 5 is vanilla, 0 removes them, 40 is eight times vanilla.
+# oak_trees: the forest trees' generation frequency in fifths of vanilla's
+# (the custom oaks and their birch share): 5 is vanilla, 0 removes them,
+# 40 is eight times vanilla.
 oak_trees = 5
 ```
 
@@ -59,17 +60,22 @@ and its `register` hook declares one `declare_biome_modifier` per unit used, att
 makes m × vanilla's attempts; at the vanilla value (1, or 0 for `tall_grass`) nothing is declared
 and the game generates vanilla exactly; at 0 the vanilla patch is taken out instead.
 
-**The custom tree type** (`register_feature_type`): the standing oaks are not vanilla's
-`minecraft:tree` at all — the mod registers `better_forests:wide_canopy_oak`, a `FeatureType`
-whose `place` grows a 1-wide vanilla trunk under a custom canopy: wide filled discs straddling
-the trunk top, a rounded ragged underside instead of a flat bottom, and a sparse leaf skirt
-hugging the trunk below the widest layers. Vanilla's under-tree litter is re-implemented in the
-type (the vanilla `place_on_ground` decorator belongs to `minecraft:tree`). The four height
-variants are four configured features of this one type, differing only in their config JSON
-(`trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`). Two pinned-build quirks shaped the code:
-`block_in_tag` answers false for everything in the decoration context, so the ground check goes
-by block name over the dirt tag's members; and a blocked trunk log is skipped, not fatal — an
-early return would strip every later tree in the dense forest of its canopy.
+**The custom tree types** (`register_feature_type`): the standing forest trees are not vanilla's
+`minecraft:tree` at all. `better_forests:wide_canopy_oak` grows a 1-wide vanilla oak trunk under
+a custom canopy: wide filled discs straddling the trunk top, a rounded ragged underside instead
+of a flat bottom, and a sparse leaf skirt hugging the trunk below the widest layers.
+`better_forests:columnar_birch` grows a very long straight birch trunk under a narrow, airy
+crown that starts three or four blocks above the ground and runs up the trunk: the lowest and
+highest two layers thin to a single ragged ring, the body keeps a two-block radius, and rim
+cells drop out by chance — a silver birch's column, never wide. Vanilla's under-tree litter is
+re-implemented in both types (the vanilla `place_on_ground` decorator belongs to
+`minecraft:tree`). Each type ships four height variants as configured features, differing only
+in their config JSON: the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the
+birches in `trunk_base`, `trunk_rand`, `crown_start`, `crown_radius`. Two pinned-build quirks
+shaped the code: `block_in_tag` answers false for everything in the decoration context, so the
+ground check goes by block name over the dirt tag's members; and a blocked trunk log is
+skipped, not fatal — an early return would strip every later tree in the dense forest of its
+canopy.
 
 **Fallen trunks**: the composites carry none any more — the `fallen_trunks` knob owns them.
 Each of its 100 shipped units is a copy of a fallen-trunk placed feature (a 5:1 oak:birch
@@ -84,13 +90,12 @@ draws share one stream with the trees (the odds of hitting a column a previous d
 grew are negligible) and because a standing tree's own dirt check refuses a canopy anchor
 while a fallen trunk has no such check.
 
-**Trunk length variation**: the composites' plain oak is not one tree but a nested
-random selector over four straight-trunk bands — short 6..8 (25%), medium 8..10 (40%),
-tall 10..12 (25%) and giant 12..14 (10%) — each carrying vanilla's bees and under-tree-litter
-decorators and the radius-4 canopy, so a forest mixes heights the way the measured histogram
-shows (peak at the medium band, a giant in roughly one tree in ten). Both forest and
-flower_forest use the same variant pool; vanilla's separate 2%-beehive flower-forest oak is
-folded into it.
+**Height variation**: the oaks are a `random_selector` over four straight-trunk bands — short
+6..8 (25%), medium 8..10 (40%), tall 10..12 (25%) and giant 12..14 (10%); the birches over
+10..12, 12..15, 15..18 and 18..22 at the same selection chances. A forest mixes heights the way
+the measured histogram shows (peak at the medium band, a giant in roughly one tree in ten).
+Both forest and flower_forest use the same variant pools; vanilla's separate 2%-beehive
+flower-forest oak is folded into it.
 
 **Decay control**: a filled circular disc keeps corner leaves whose leaf-graph distance to a
 log exceeds six — vanilla's decay bound — and they shed on the first random ticks (measured
@@ -102,11 +107,12 @@ the belt over the suspenders — grows the canopy leaves `persistent: true`, so 
 stands exactly as generated, for good. The distance still matters for the look: the dropped
 far cells are what keep the rim ragged.
 
-The oak trees swap works the same way in fifths: vanilla's composite tree placed feature comes
-out of forest and flower_forest, and `oak_trees` units go in — each a copy of the tall-oak
-composite at a fifth of vanilla's attempt count (forest's ~10.1 attempts → units of 2; flower
-forest's ~6.1 → weighted units averaging 1.2). Five units make vanilla's frequency; the units
-only join the biomes vanilla's oaks already generate in, so nothing new appears elsewhere.
+The trees swap works the same way in fifths: vanilla's composite tree placed feature comes out
+of forest and flower_forest, and `oak_trees` units go in — each a copy of the custom composite
+(the birch share, the tall fancy oak and the four custom oak variants) at a fifth of vanilla's
+attempt count (forest's ~10.1 attempts → units of 2; flower forest's ~6.1 → weighted units
+averaging 1.2). Five units make vanilla's frequency; the units only join the biomes vanilla's
+forest trees already generate in, so nothing new appears elsewhere.
 
 The units are data files because the mod API declares biome modifiers but not placed features, so
 a knob chooses among the units the package ships, not arbitrary integers.
@@ -146,9 +152,10 @@ tree-RNG noise: the trees' positions decide where the ground plants fit.
 - Sections without a forest biome stayed identical to vanilla's; small residuals elsewhere are
   vanilla's own run-to-run decoration noise (grass follows the order chunks finish — see
   `tools/world_compare.py` in the game checkout).
-- Data-model detail learned on the way: `random_selector` composites reference **placed** feature
-  ids, so each custom tree carries a placed wrapper (vanilla's `would_survive oak_sapling`
-  filter) beside its configured feature.
+- Data-model detail learned on the way: this build's `random_selector` expansion resolves its
+  entries through the **placed** feature table, so every custom configured feature carries a
+  placed wrapper beside it (vanilla's `would_survive` filter — oak sapling for the oaks, birch
+  sapling for the birches).
 
 ## Try it
 
