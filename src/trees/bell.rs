@@ -3,8 +3,10 @@
 //! Config: `trunk_base` + random `trunk_rand` (a tall trunk), `mouth_radius` (the bell's lip;
 //! clamped to 2..=8), `bell_height` (layers from the lip to the crown). The crown follows a
 //! round bell silhouette: an elliptical shoulder from the lip up to a wide, flat cap (at least
-//! half the mouth radius), with a leaf knob above. The lip is a three-cell ring (the mouth is
-//! open around the trunk) and the layer above closes the bell.
+//! half the mouth radius). Above the cap, a ragged three-step crown (radius 3, then 2, then 1)
+//! rounds the join where the trunk meets the crown, so the top does not end in a hard disc.
+//! The lip is a three-cell ring (the mouth is open around the trunk) and the layer above
+//! closes the bell.
 //!
 //! Four **branch arms** two layers above the lip (vanilla fancy-oak style, oak_log at
 //! `axis: x`/`z`) reach into the bell wall: the decay BFS runs through leaves only, so without
@@ -98,7 +100,23 @@ impl FeatureType for BellCanopyOak {
                 }
             }
         }
-        canopy.push([0, top + 1, 0]); // the bell's knob
+        // A ragged three-step crown above the flat cap rounds the join where the trunk meets
+        // the crown: radius 3, then 2, then 1, each step one layer high.
+        for (dy, radius, keep) in [(1, 3, 3), (2, 2, 3), (3, 1, 2)] {
+            let r2 = radius * radius;
+            for dx in -(radius as i32)..=radius as i32 {
+                for dz in -(radius as i32)..=radius as i32 {
+                    let dist = dx * dx + dz * dz;
+                    if dist > r2 {
+                        continue;
+                    }
+                    if dist > 0 && context.random().next_int_bound(keep) == 0 {
+                        continue;
+                    }
+                    canopy.push([dx, top + dy, dz]);
+                }
+            }
+        }
 
         let placed = place_tree_plan(
             context,

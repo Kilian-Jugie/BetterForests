@@ -97,6 +97,15 @@ inner cells open (the four corners of the 7×7 are leaves), and crown radii by l
 directions × 1..4) at the layer above the closed mouth; every leaf is at distance 1..6 and
 persistent, so the wide rim neither sheds nor needs player support.
 
+## Natural crown join (0.1.37)
+
+The flat cap now gets a **ragged three-step crown** above it: radius 3 at `top+1` (non-centre
+cells dropped 1 in 3), radius 2 at `top+2` (same), and radius 1 at `top+3` (corners dropped 1
+in 2). This rounds the join where the trunk meets the crown, so the bell no longer ends in a
+hard flat disc. The tip leaves stay within the six-step decay bound (the trunk top is one to
+three steps below them). In an isolated placed tree: cap radius 4 at `top`, crown radii 3/2/1
+above it, and every leaf at distance 1..6.
+
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
 Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of

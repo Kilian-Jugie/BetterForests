@@ -25,7 +25,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
-| `src/trees/bell.rs` | `bell_canopy_oak`: the round bell-shaped temperate oak |
+| `src/trees/bell.rs` | `bell_canopy_oak`: the round bell-shaped temperate oak, including the ragged three-step crown |
 | `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |

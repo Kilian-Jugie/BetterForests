@@ -20,6 +20,7 @@
 //! `register` resolves the block/tag keys once and registers all three types. Their config
 //! schemas and shapes live in [`oak`], [`birch`] and [`bell`]; data variants live in
 //! `data/better_forests/worldgen/feature/`.
+
 mod bell;
 mod birch;
 mod oak;
