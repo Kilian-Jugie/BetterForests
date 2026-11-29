@@ -21,6 +21,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/lib.rs` | crate map + `register` wiring: config → trees → leaves → modifiers |
 | `src/config.rs` | global knobs + the per-biome/type density matrix, TOML reader, tests |
 | `src/worldgen.rs` | biome modifiers: global units, power-of-two tree/bush units, vanilla swaps |
+| `src/region.rs` | the Temperate Broadleaf Forest biome region (areas, climate points, weight) |
 | `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
@@ -40,11 +41,20 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   placement at a fraction of its count. `0` removes vanilla's feature (except `tall_grass`,
   which vanilla does not place here).
 - **The tree/bush matrix** is per biome and type, in **attempts per chunk** (0..=63): the
-  sections `[forest]`, `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]` each
-  hold `oak_trees`, `birch_trees`, `small_bushes`, `big_bushes`. The shipped units are
-  **powers of two** (`oak_unit_1` … `oak_unit_32`), so `src/worldgen.rs` decomposes each value
-  exactly with one modifier per set bit. Defaults: forest 8 oaks + 2 birches + 8 small + 4 big
-  bushes, flower_forest 5 + 1, birch forests 10 birches, no bushes.
+  sections `[forest]`, `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]` and
+  `[temperate_broadleaf_forest]` each hold `oak_trees`, `birch_trees`, `small_bushes`,
+  `big_bushes`. The shipped units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so
+  `src/worldgen.rs` decomposes each value exactly with one modifier per set bit. Defaults:
+  forest 8 oaks + 2 birches + 8 small + 4 big bushes, flower_forest 5 + 1, birch forests 10
+  birches, no bushes, temperate 8 + 2 + 8 + 4.
+- **The mod's own biome is introduced by a biome region.** `src/region.rs` declares
+  `better_forests:temperate_broadleaf_forest` in the Overworld: the game splits the world into
+  ~512-block areas, vanilla's layout is one region of weight 10, and this region (weight 10)
+  owns about half of a new world's areas. Its points map deep ocean/ocean/coast to vanilla
+  biomes and all inland climates to the new temperate biome. The biome is a copy of vanilla
+  forest plus the mod's tree/bush row; a `lang` file names it, and vanilla's `is_forest` /
+  `is_overworld` tags get it. Vanilla `minecraft:forest` itself is unchanged in vanilla areas
+  — the id cannot be renamed in place.
 - The game applies **all additions before all removals**; declaration order does not matter.
 - **Tree swap:** vanilla's tree feature goes out of each of the four biomes (forest
   `trees_birch_and_oak_leaf_litter`, flower_forest `trees_flower_forest`, birch_forest
@@ -94,6 +104,9 @@ not.
 - A matrix row touches five places: `BiomeDensity` + `BIOME_DEFAULTS`, the default-file
   section, `read_config`'s field read, the `units(...)` call in `worldgen`, and the docs.
   Values above 63 clamp; the power units sum to 63.
+- The biome region's layout is saved per world: changing `src/region.rs` (points or weight)
+  needs a new world, or Edit World → **Use Installed Biome Regions** (servers:
+  `adopt_installed = true`). Existing chunks keep their biomes.
 - Leaves are placed `persistent: true` with the BFS `distance`; decay correctness depends on
   it. Bush leaves use `distance: 7` (the trees only place 1..6), which makes them countable.
 - The mod namespace is `better_forests:`; owned ids are in `sunrise-mod.toml`.

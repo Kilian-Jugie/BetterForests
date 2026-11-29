@@ -52,6 +52,17 @@ oaks (the 22 oak logs there are border arms of forest oaks). Override run
 shares: the wide-canopy oaks fail their spacing/ground checks more often than the narrow
 birches.
 
+## Temperate Broadleaf Forest biome (0.1.34)
+
+The first biome region (`src/region.rs`, weight 10) introduces
+`better_forests:temperate_broadleaf_forest` (a copy of vanilla forest with the mod's matrix
+row) into the Overworld. In a seed-7 world the new biome held **290 880 biome cells across
+227 of 493 chunks**, with **392 oak / 59 birch trunk runs** and **1 121 bush clusters**; the
+spawn was inside it (`/locate biome` reported 0 blocks). Vanilla-owned areas kept
+`minecraft:forest` (56 oak / 11 birch runs). The biome is in `minecraft:is_forest` — tested in
+game with `execute if biome <pos> #minecraft:is_forest` — and its display name comes from
+`assets/better_forests/lang/en_us.json`.
+
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
 Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of

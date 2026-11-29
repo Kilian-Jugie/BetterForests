@@ -4,13 +4,14 @@
 //! The **global knobs** keep vanilla-worth units: `grass` 1..=9, `tall_grass` 0..=8,
 //! `leaf_litter` 1..=9, `fallen_trunks` 0..=100 (see [`DEFAULTS`]).
 //!
-//! The **matrix** configures the four biomes whose trees the mod owns (`[forest]`,
-//! `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]`), each with four types:
-//! `oak_trees`, `birch_trees`, `small_bushes`, `big_bushes`. Values are **attempts per
-//! chunk** in 0..=[`MAX_ATTEMPTS`]: the game draws that many random columns in the chunk and
-//! each type's own ground/space check decides whether it grows. The default matrix
-//! reproduces vanilla's mix (`forest` 8 oaks + 2 birches, birch forests 10 birches) plus the
-//! mod's forest bushes (8 small + 4 big). The four values are independent.
+//! The **matrix** configures the five biomes whose trees the mod owns (`[forest]`,
+//! `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]`,
+//! `[temperate_broadleaf_forest]`), each with four types: `oak_trees`, `birch_trees`,
+//! `small_bushes`, `big_bushes`. Values are **attempts per chunk** in 0..=[`MAX_ATTEMPTS`]:
+//! the game draws that many random columns in the chunk and each type's own ground/space
+//! check decides whether it grows. The default matrix reproduces vanilla's mix (`forest` 8
+//! oaks + 2 birches, birch forests 10 birches) plus the mod's forest bushes (8 small + 4 big)
+//! and the same mix in the new temperate biome. The four values are independent.
 //!
 //! A missing file is written with [`default_config`]; a broken one warns and uses [`DEFAULTS`].
 //! Worldgen loads once per run, before any world opens: edits apply on the next start and
@@ -29,13 +30,15 @@ pub(crate) const FALLEN_UNITS: u32 = 100;
 pub(crate) const MAX_ATTEMPTS: u32 = 63;
 
 /// The configurable biomes in matrix order: the section key and the game's biome id. The
-/// matrix covers the biomes whose vanilla trees the mod replaces; the other forest-family
+/// matrix covers the biomes whose vanilla trees the mod replaces; the new
+/// `temperate_broadleaf_forest` is the mod's own ecoregion biome. The other forest-family
 /// biomes keep their vanilla trees (their grass/litter knobs still apply).
-pub(crate) const BIOMES: [(&str, &str); 4] = [
+pub(crate) const BIOMES: [(&str, &str); 5] = [
     ("forest", "minecraft:forest"),
     ("flower_forest", "minecraft:flower_forest"),
     ("birch_forest", "minecraft:birch_forest"),
     ("old_growth_birch_forest", "minecraft:old_growth_birch_forest"),
+    ("temperate_broadleaf_forest", "better_forests:temperate_broadleaf_forest"),
 ];
 
 /// Attempts per chunk per type for one biome (see [`BIOMES`] for the order).
@@ -48,12 +51,13 @@ pub(crate) struct BiomeDensity {
 }
 
 /// The default matrix: vanilla's forest mix, the mod's forest bushes, and birches only in the
-/// birch forests.
-pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 4] = [
+/// birch forests. The mod's temperate biome takes the forest mix.
+pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
     BiomeDensity { oak: 8, birch: 2, small_bush: 8, big_bush: 4 },
     BiomeDensity { oak: 5, birch: 1, small_bush: 0, big_bush: 0 },
     BiomeDensity { oak: 0, birch: 10, small_bush: 0, big_bush: 0 },
     BiomeDensity { oak: 0, birch: 10, small_bush: 0, big_bush: 0 },
+    BiomeDensity { oak: 8, birch: 2, small_bush: 8, big_bush: 4 },
 ];
 
 pub(crate) const DEFAULTS: Config = Config {

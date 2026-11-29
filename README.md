@@ -63,6 +63,12 @@ oak_trees = 0
 birch_trees = 10
 small_bushes = 0
 big_bushes = 0
+
+[temperate_broadleaf_forest]
+oak_trees = 8
+birch_trees = 2
+small_bushes = 8
+big_bushes = 4
 ```
 
 Global values are clamped to what the package ships; matrix values to 0..=63. An unreadable
@@ -159,6 +165,25 @@ still apply).
 The units are data files because the mod API declares biome modifiers but not placed features, so
 the config chooses among the units the package ships, not arbitrary features. For the matrix the
 shipped units are powers of two, so every integer 0..=63 is reachable exactly.
+
+## Biomes and regions
+
+Vanilla's biome ids cannot be renamed in place, so the first ecoregion is a **new biome**,
+`better_forests:temperate_broadleaf_forest`, introduced through a **biome region**. The
+Overworld is split into areas of about 512 blocks; each area belongs to one region, and the
+region's own climate points choose its biomes. Vanilla's layout is a region of weight 10 and
+the mod's first region also weighs 10, so it owns about half of a new world's areas. Inside
+those areas the points are deliberately coarse: deep ocean, ocean and coast stay vanilla, and
+every inland climate is the new temperate forest. Vanilla `minecraft:forest` remains in the
+vanilla-owned areas — raise the region's weight (in `src/region.rs`) to make the ecoregion
+more common, or use the same pattern for the next regions.
+
+The new biome is a copy of vanilla forest (climate, effects, spawns, carvers, ground
+vegetation) with the mod's matrix row `[temperate_broadleaf_forest]`, its own display name
+("Temperate Broadleaf Forest"), and membership in vanilla's `is_forest` and `is_overworld`
+biome tags. A world saves the region layout it was made with: changing the region later needs
+a new world, or Edit World → **Use Installed Biome Regions** (servers:
+`adopt_installed = true`). Chunks that already exist keep their biomes.
 
 ## Verification
 

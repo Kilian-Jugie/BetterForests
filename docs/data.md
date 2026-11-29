@@ -14,6 +14,7 @@ generated at runtime. `../AGENTS.md` explains the biome modifiers that point at 
 | `leaf_bush_small.json` | `better_forests:leaf_bush` with `min_leaves` 2, `max_leaves` 3 |
 | `leaf_bush_big.json` | `better_forests:leaf_bush` with `min_leaves` 5, `max_leaves` 6 |
 | `fallen_trunk.json` | fallen oak/birch selector used by the fallen units |
+| `../biome/temperate_broadleaf_forest.json` | the mod's biome: a copy of vanilla forest with the mod's generation |
 
 ## `placed_feature/` — placed features
 
@@ -50,6 +51,19 @@ do their own ground/space checks.
 | `oak_height_variants`, `oak_variant_*` | placed mirrors of the oak selector/variants |
 | `birch_height_variants`, `birch_variant_*` | placed mirrors of the birch selector/variants |
 | `fallen_oak`, `fallen_birch` | the 5:1 selector inside the fallen units |
+
+## The mod's biome
+
+`data/better_forests/worldgen/biome/temperate_broadleaf_forest.json` is a copy of vanilla
+forest: climate, effects, mob spawns, carvers and ground vegetation. The matrix row
+`[temperate_broadleaf_forest]` replaces its vanilla tree composite with the mod's custom
+trees and bushes. `src/region.rs` introduces the biome through the Overworld's biome-region
+layout (weight 10 against vanilla's 10).
+
+- `assets/better_forests/lang/en_us.json` names it (`biome.better_forests.temperate_broadleaf_forest`).
+- `data/minecraft/tags/worldgen/biome/is_forest.json` and `is_overworld.json` add it to
+  vanilla's tags. Vanilla-namespace files are limited to tags (and atlases) by the package
+  fence.
 
 ## Rules
 

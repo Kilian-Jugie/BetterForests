@@ -12,16 +12,18 @@
 //!
 //! The **tree/bush matrix** (`config.biomes`) is different: each value is **attempts per
 //! chunk**, and its units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so the binary
-//! decomposition of any 0..=63 is exact. The four biomes are those whose vanilla trees the mod
-//! replaces: vanilla's feature goes out unconditionally, and the configured oak/birch/bush
-//! attempts of that biome go in. Dappled forest, dark forest and pale garden keep their vanilla
-//! trees. The game applies **every addition before every removal**, so declaration order does
-//! not matter; the bushes still run after the trees so they fill the floor the trees left free.
-//! `docs/data.md` maps the files; `AGENTS.md` lists the build's quirks.
+//! decomposition of any 0..=63 is exact. The five biomes are those whose vanilla trees the mod
+//! replaces plus the mod's own temperate biome: vanilla's feature goes out unconditionally,
+//! and the configured oak/birch/bush attempts of that biome go in. Dappled forest, dark forest
+//! and pale garden keep their vanilla trees. The game applies **every addition before every
+//! removal**, so declaration order does not matter; the bushes still run after the trees so
+//! they fill the floor the trees left free. `docs/data.md` maps the files; `AGENTS.md` lists
+//! the build's quirks.
 use crate::config::{BiomeDensity, Config, FALLEN_UNITS, BIOMES, UNITS};
 use mod_api::{BiomeModifier, BiomeModifierOperation, Registrar};
 
-/// The biomes vanilla gives `minecraft:patch_grass_forest` to, in tag-file order.
+/// The biomes vanilla gives `minecraft:patch_grass_forest` to, in tag-file order, plus the
+/// mod's temperate biome (whose forest copy carries the same patch).
 const FOREST_BIOMES: &[&str] = &[
     "minecraft:forest",
     "minecraft:birch_forest",
@@ -29,6 +31,7 @@ const FOREST_BIOMES: &[&str] = &[
     "minecraft:dappled_forest",
     "minecraft:dark_forest",
     "minecraft:pale_garden",
+    "better_forests:temperate_broadleaf_forest",
 ];
 /// `FOREST_BIOMES` plus flower_forest, whose vanilla grass is `patch_grass_badlands`.
 const GRASS_BIOMES: &[&str] = &[
@@ -39,18 +42,21 @@ const GRASS_BIOMES: &[&str] = &[
     "minecraft:dark_forest",
     "minecraft:pale_garden",
     "minecraft:flower_forest",
+    "better_forests:temperate_broadleaf_forest",
 ];
 /// The vanilla placed features the knobs multiply or take out.
 const GRASS_PATCH: &str = "minecraft:patch_grass_forest";
 const FLOWER_GRASS_PATCH: &str = "minecraft:patch_grass_badlands";
 const LITTER_PATCH: &str = "minecraft:patch_leaf_litter";
 
-/// The vanilla tree feature each configurable biome loses, in [`BIOMES`] order.
+/// The vanilla tree feature each configurable biome loses, in [`BIOMES`] order. The mod's
+/// temperate biome is a copy of forest, so it loses the same forest composite.
 const VANILLA_TREES: [&str; BIOMES.len()] = [
     "minecraft:trees_birch_and_oak_leaf_litter",
     "minecraft:trees_flower_forest",
     "minecraft:trees_birch",
     "minecraft:birch_tall",
+    "minecraft:trees_birch_and_oak_leaf_litter",
 ];
 
 /// The shipped unit families, in the order the matrix declares them.
@@ -162,7 +168,8 @@ fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
 }
 
 /// `fallen_trunks`: fifths of vanilla's rare rate per unit, in the two biomes vanilla's fallen
-/// trees generated in. The composites carry none, so 0 means no fallen trunks.
+/// trees generated in and the mod's temperate biome. The composites carry none, so 0 means no
+/// fallen trunks.
 fn fallen_trunks(r: &mut dyn Registrar, value: u32) {
     for unit in 1..=value.min(FALLEN_UNITS) {
         declare_one(
@@ -170,7 +177,11 @@ fn fallen_trunks(r: &mut dyn Registrar, value: u32) {
             &format!("fallen_unit_{unit}"),
             add(
                 format!("fallen_unit_{unit}"),
-                &["minecraft:forest", "minecraft:flower_forest"],
+                &[
+                    "minecraft:forest",
+                    "minecraft:flower_forest",
+                    "better_forests:temperate_broadleaf_forest",
+                ],
             ),
         );
     }

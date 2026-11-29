@@ -6,13 +6,14 @@
 //! |---|---|
 //! | [`config`] | the global knobs, the per-biome/type density matrix, the TOML reader and its tests |
 //! | [`worldgen`] | biome modifiers: global units, the power-of-two tree/bush units, the vanilla swaps |
+//! | [`region`] | the Temperate Broadleaf Forest biome region (areas, climate points, weight) |
 //! | [`trees`] | the two custom tree feature types and their shared plan → place pipeline |
 //! | [`bushes`] | the leaf-bush feature type (2–3- and 5–6-leaf clusters) |
 //! | [`common`] | shared feature-type helpers: config readers, schema int field, dirt-ground rule |
 //! | [`leaves`] | the `collision_shape` part that makes every leaf block passable |
 //!
 //! `register` below is the whole wiring: load config → register feature types → register the
-//! leaf part → declare biome modifiers.
+//! leaf part → declare biome modifiers → declare the biome region.
 //!
 //! Data lives under `data/better_forests/worldgen/`; `docs/data.md` maps
 //! it. `AGENTS.md` has the build/test/verify recipe and the build quirks that cost time
@@ -26,6 +27,7 @@ mod bushes;
 mod common;
 mod config;
 mod leaves;
+mod region;
 mod trees;
 mod worldgen;
 
@@ -42,5 +44,6 @@ impl Hooks for Mod {
         bushes::register(r);
         leaves::register(r);
         worldgen::declare(r, &config);
+        region::register(r);
     }
 }
