@@ -40,6 +40,18 @@ bushes** (count 8 small + 4 big attempts); the cluster sizes are the intended **
 clusters) and **5..6** (204); the rest are single leaves on slopes and adjacent bushes that
 merged in the count. The region-at-a-time counter peaks at **220 MiB** RSS.
 
+## Per-biome, per-type matrix (0.1.33)
+
+Matrix values are attempts per chunk; each shipped unit is a power of two. Default seed-7 run:
+the forest saved **318 oak trunks and 54 birch trunks** (8/2 attempts, realised ~85/15) and
+the default 8 + 4 bushes; `birch_forest` (at 757,−230) saved **305 birch logs** and no custom
+oaks (the 22 oak logs there are border arms of forest oaks). Override run
+(`[forest] oak_trees=30, birch_trees=0, small_bushes=0, big_bushes=0`, all other matrix rows
+0, global knobs 0): the forest saved **524 oak trunks, zero birch logs and zero bush leaves**
+— the matrix rows are independent and 0 turns a type off. Attempt shares are not realised
+shares: the wide-canopy oaks fail their spacing/ground checks more often than the narrow
+birches.
+
 ## Measured results (seed 7, same spawn, 841 chunks, counted from the saved regions)
 
 Blocks in sections whose biome palette holds a forest biome (the area holds only `forest` of

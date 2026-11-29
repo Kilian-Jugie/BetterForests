@@ -4,8 +4,8 @@
 //!
 //! | Module | Owns |
 //! |---|---|
-//! | [`config`] | the five knobs, defaults/caps, the TOML reader and its tests |
-//! | [`worldgen`] | biome modifiers: unit declarations per knob and the vanilla swaps |
+//! | [`config`] | the global knobs, the per-biome/type density matrix, the TOML reader and its tests |
+//! | [`worldgen`] | biome modifiers: global units, the power-of-two tree/bush units, the vanilla swaps |
 //! | [`trees`] | the two custom tree feature types and their shared plan → place pipeline |
 //! | [`bushes`] | the leaf-bush feature type (2–3- and 5–6-leaf clusters) |
 //! | [`common`] | shared feature-type helpers: config readers, schema int field, dirt-ground rule |

@@ -19,8 +19,8 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | Path | Responsibility |
 |---|---|
 | `src/lib.rs` | crate map + `register` wiring: config → trees → leaves → modifiers |
-| `src/config.rs` | `Config`, defaults/caps, TOML reader; the only unit tests (`cargo test`) |
-| `src/worldgen.rs` | biome modifiers per knob, the vanilla swaps; the knob → unit mapping |
+| `src/config.rs` | global knobs + the per-biome/type density matrix, TOML reader, tests |
+| `src/worldgen.rs` | biome modifiers: global units, power-of-two tree/bush units, vanilla swaps |
 | `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
@@ -34,27 +34,29 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 
 ## Mental model
 
-- A **knob value** is how many vanilla-worths generate. Each knob has shipped **unit** placed
-  features (`forest_unit_1..8`, `tall_unit_1..8`, `litter_unit_1..8`, `oak_unit_1..40`,
-  `oak_flower_unit_1..40`, `fallen_unit_1..100`). A unit is a copy of vanilla's placement
-  shape with a fraction of vanilla's count; `src/worldgen.rs` declares one modifier per unit
-  used.
-- `0` on `grass`, `leaf_litter`, `oak_trees` or `fallen_trunks` declares a `remove_features`
-  modifier instead. `tall_grass` has no vanilla patch here, so 0 is simply no additions.
+- **Global knobs** (`grass`, `tall_grass`, `leaf_litter`, `fallen_trunks`) are vanilla-worths:
+  their shipped unit placed features (`forest_unit_1..8`, `flower_unit_1..8`,
+  `tall_unit_1..8`, `litter_unit_1..8`, `fallen_unit_1..100`) are copies of vanilla's
+  placement at a fraction of its count. `0` removes vanilla's feature (except `tall_grass`,
+  which vanilla does not place here).
+- **The tree/bush matrix** is per biome and type, in **attempts per chunk** (0..=63): the
+  sections `[forest]`, `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]` each
+  hold `oak_trees`, `birch_trees`, `small_bushes`, `big_bushes`. The shipped units are
+  **powers of two** (`oak_unit_1` … `oak_unit_32`), so `src/worldgen.rs` decomposes each value
+  exactly with one modifier per set bit. Defaults: forest 8 oaks + 2 birches + 8 small + 4 big
+  bushes, flower_forest 5 + 1, birch forests 10 birches, no bushes.
 - The game applies **all additions before all removals**; declaration order does not matter.
-- **Tree swap:** vanilla `trees_birch_and_oak_leaf_litter` / `trees_flower_forest` leave
-  forest and flower_forest; custom-composite units go in (`oak_trees` fifths). The composite
-  is custom oaks + custom birches only. Birch forests swap `trees_birch` / `birch_tall` for
-  custom birches at vanilla's frequency. Dappled forest, dark forest and pale garden keep
-  their vanilla trees.
+- **Tree swap:** vanilla's tree feature goes out of each of the four biomes (forest
+  `trees_birch_and_oak_leaf_litter`, flower_forest `trees_flower_forest`, birch_forest
+  `trees_birch`, old_growth_birch_forest `birch_tall`); the custom oaks/birches go in by the
+  matrix. Dappled forest, dark forest and pale garden keep their vanilla trees.
 - **Trees are feature types, not data.** `wide_canopy_oak` and `columnar_birch` implement
   `FeatureType::place`; the configured features only carry their config fields. The shared
   pipeline builds a plan (`logs`, `canopy`), runs a BFS for leaf-decay distance, then places
   logs → leaves (`persistent: true`) → litter.
 - **Leaf bushes are a third feature type.** `better_forests:leaf_bush` places a connected
-  cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground. Two placed patches
-  (`small_bush_patch`, count 8; `big_bush_patch`, count 4) are added to `minecraft:forest`
-  only, after the trees. No knob yet.
+  cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground; the matrix decides
+  how many attempts each biome gets.
 - **Worldgen loads once per run**: config edits and worldgen changes need a restart and a
   **new world** (existing chunks keep their trees).
 
@@ -87,10 +89,13 @@ not.
 ## Invariants
 
 - Every mod change bumps the last digit of `version` in `sunrise-mod.toml`.
-- A knob touches four places together: `config::Config` + `DEFAULTS`, the default-file text,
-  the clamp in `read_config`, and the `worldgen::declare` arm. Its units are data files.
+- A global knob touches four places together: `config::Config` + `DEFAULTS`, the default-file
+  text, the clamp in `read_config`, and the `worldgen` arm.
+- A matrix row touches five places: `BiomeDensity` + `BIOME_DEFAULTS`, the default-file
+  section, `read_config`'s field read, the `units(...)` call in `worldgen`, and the docs.
+  Values above 63 clamp; the power units sum to 63.
 - Leaves are placed `persistent: true` with the BFS `distance`; decay correctness depends on
-  it.
+  it. Bush leaves use `distance: 7` (the trees only place 1..6), which makes them countable.
 - The mod namespace is `better_forests:`; owned ids are in `sunrise-mod.toml`.
 - `src/trees/**` must not use `block_in_tag` in the decoration context (the pinned build
   answers false there); the ground check is by block name (`DIRT_GROUND`).

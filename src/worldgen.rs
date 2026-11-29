@@ -1,25 +1,24 @@
-//! Biome modifiers: the only place the knobs and vanilla's placed features meet.
+//! Biome modifiers: the only place the config and vanilla's placed features meet.
 //!
-//! Every knob maps to shipped **unit** placed features — one unit is one vanilla-worth of
-//! vanilla's own placement shape, with vanilla's count, filters and heightmap. [`declare`]
-//! reads the [`Config`] and declares one `declare_biome_modifier` per unit used, plus the
-//! removals a value of 0 needs:
+//! The global knobs map to **vanilla-worth unit** placed features — one unit is one copy of
+//! vanilla's placement shape with a fraction of its count:
 //!
 //! | Knob | Units (data files) | Applied to |
 //! |---|---|---|
 //! | `grass` | `forest_unit_N`, `flower_unit_N` | forest family / flower forest |
 //! | `tall_grass` | `tall_unit_N` | forest family (+ flower forest) |
 //! | `leaf_litter` | `litter_unit_N` | forest family (+ flower forest) |
-//! | `oak_trees` | `oak_unit_N`, `oak_flower_unit_N` | forest / flower forest |
 //! | `fallen_trunks` | `fallen_unit_N` | forest, flower forest |
 //!
-//! The game applies **every addition before every removal**, so the order of declarations
-//! does not matter. The trees are a swap: vanilla's forest/flower composites go out, the
-//! custom-composite units come in; the birch forests swap their own vanilla features for the
-//! custom birches at vanilla's frequency; dappled forest, dark forest and pale garden keep
-//! their vanilla trees. The leaf bushes are unconditional (no knob yet) and run last, in
-//! `minecraft:forest` only. `docs/data.md` maps the files; `AGENTS.md` lists the build's quirks.
-use crate::config::{Config, FALLEN_UNITS, OAK_UNITS, UNITS};
+//! The **tree/bush matrix** (`config.biomes`) is different: each value is **attempts per
+//! chunk**, and its units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so the binary
+//! decomposition of any 0..=63 is exact. The four biomes are those whose vanilla trees the mod
+//! replaces: vanilla's feature goes out unconditionally, and the configured oak/birch/bush
+//! attempts of that biome go in. Dappled forest, dark forest and pale garden keep their vanilla
+//! trees. The game applies **every addition before every removal**, so declaration order does
+//! not matter; the bushes still run after the trees so they fill the floor the trees left free.
+//! `docs/data.md` maps the files; `AGENTS.md` lists the build's quirks.
+use crate::config::{BiomeDensity, Config, FALLEN_UNITS, BIOMES, UNITS};
 use mod_api::{BiomeModifier, BiomeModifierOperation, Registrar};
 
 /// The biomes vanilla gives `minecraft:patch_grass_forest` to, in tag-file order.
@@ -46,14 +45,25 @@ const GRASS_PATCH: &str = "minecraft:patch_grass_forest";
 const FLOWER_GRASS_PATCH: &str = "minecraft:patch_grass_badlands";
 const LITTER_PATCH: &str = "minecraft:patch_leaf_litter";
 
+/// The vanilla tree feature each configurable biome loses, in [`BIOMES`] order.
+const VANILLA_TREES: [&str; BIOMES.len()] = [
+    "minecraft:trees_birch_and_oak_leaf_litter",
+    "minecraft:trees_flower_forest",
+    "minecraft:trees_birch",
+    "minecraft:birch_tall",
+];
+
+/// The shipped unit families, in the order the matrix declares them.
+const POWERS: [u32; 6] = [1, 2, 4, 8, 16, 32];
+
 /// Declares every modifier the config asks for; see the module table.
 pub(crate) fn declare(r: &mut dyn Registrar, config: &Config) {
     grass(r, config.grass);
     tall_grass(r, config.tall_grass);
     litter(r, config.leaf_litter);
-    trees(r, config.oak_trees);
+    trees(r, &config.biomes);
     fallen_trunks(r, config.fallen_trunks);
-    bushes(r);
+    bushes(r, &config.biomes);
 }
 
 /// One addition of a `better_forests:<id>` placed feature to `biomes` in `vegetal_decoration`.
@@ -138,53 +148,17 @@ fn litter(r: &mut dyn Registrar, value: u32) {
     }
 }
 
-/// `oak_trees`: a fifth of vanilla's forest/flower-forest tree attempts per unit, of the custom
-/// composite (custom oaks + the birch share); 0 removes the vanilla composites without adding
-/// units. The birch forests' swap is not the knob's: they keep their birch composition and
-/// only change the model, at vanilla's frequency.
-fn trees(r: &mut dyn Registrar, value: u32) {
-    declare_one(
-        r,
-        "remove_forest_trees",
-        remove(&["minecraft:trees_birch_and_oak_leaf_litter"], &["minecraft:forest"]),
-    );
-    declare_one(
-        r,
-        "remove_flower_forest_trees",
-        remove(&["minecraft:trees_flower_forest"], &["minecraft:flower_forest"]),
-    );
-    for unit in 1..=value.min(OAK_UNITS) {
-        declare_one(
-            r,
-            &format!("oak_unit_{unit}"),
-            add(format!("oak_unit_{unit}"), &["minecraft:forest"]),
-        );
-        declare_one(
-            r,
-            &format!("oak_flower_unit_{unit}"),
-            add(format!("oak_flower_unit_{unit}"), &["minecraft:flower_forest"]),
-        );
+/// The tree matrix: vanilla's tree feature goes out of each of the four biomes, and the
+/// configured oak/birch attempt counts go in per type (`oak_trees` uses the oak selector,
+/// `birch_trees` the birch selector). A value of 0 simply adds no units.
+fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
+    for ((key, id), vanilla) in BIOMES.iter().zip(VANILLA_TREES) {
+        declare_one(r, &format!("remove_{key}_trees"), remove(&[vanilla], &[id]));
     }
-    declare_one(
-        r,
-        "remove_birch_forest_trees",
-        remove(&["minecraft:trees_birch"], &["minecraft:birch_forest"]),
-    );
-    declare_one(
-        r,
-        "add_birch_forest_trees",
-        add("birch_forest_trees".into(), &["minecraft:birch_forest"]),
-    );
-    declare_one(
-        r,
-        "remove_old_growth_birch_trees",
-        remove(&["minecraft:birch_tall"], &["minecraft:old_growth_birch_forest"]),
-    );
-    declare_one(
-        r,
-        "add_old_growth_birch_trees",
-        add("old_growth_birch_trees".into(), &["minecraft:old_growth_birch_forest"]),
-    );
+    for ((key, id), density) in BIOMES.iter().zip(densities) {
+        units(r, key, id, "oak", density.oak);
+        units(r, key, id, "birch", density.birch);
+    }
 }
 
 /// `fallen_trunks`: fifths of vanilla's rare rate per unit, in the two biomes vanilla's fallen
@@ -202,15 +176,23 @@ fn fallen_trunks(r: &mut dyn Registrar, value: u32) {
     }
 }
 
-/// Leaf bushes: `small_bush_patch` (2–3 leaves) and `big_bush_patch` (5–6) on the forest
-/// floor, frequent and limited to `minecraft:forest` for now. Declared after the trees so the
-/// bushes fill the floor the trees left free.
-fn bushes(r: &mut dyn Registrar) {
-    for patch in ["small_bush_patch", "big_bush_patch"] {
-        declare_one(
-            r,
-            &format!("add_{patch}"),
-            add(patch.to_string(), &["minecraft:forest"]),
-        );
+/// The bush matrix: per biome, the configured small/big bush attempts, same power-of-two
+/// units as the trees. Declared after the trees so the bushes fill the floor they left free.
+fn bushes(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
+    for ((key, id), density) in BIOMES.iter().zip(densities) {
+        units(r, key, id, "small_bush", density.small_bush);
+        units(r, key, id, "big_bush", density.big_bush);
+    }
+}
+
+/// Adds `value` attempts per chunk of one type to one biome. The shipped `<family>_unit_N`
+/// placed features have count N (a power of two), so the binary decomposition is exact for
+/// every value the config clamp allows (0..=63); each unit is one separate biome modifier.
+fn units(r: &mut dyn Registrar, biome_key: &str, biome_id: &str, family: &str, value: u32) {
+    for power in POWERS {
+        if value & power != 0 {
+            let unit = format!("{family}_unit_{power}");
+            declare_one(r, &format!("{biome_key}_{unit}"), add(unit, &[biome_id]));
+        }
     }
 }

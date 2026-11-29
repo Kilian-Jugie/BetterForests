@@ -1,9 +1,9 @@
 {
- "feature": "better_forests:trees_birch_and_tall_oak",
+ "feature": "better_forests:oak_height_variants",
  "placement": [
   {
    "type": "minecraft:count",
-   "count": 2
+   "count": 16
   },
   {
    "type": "minecraft:in_square"

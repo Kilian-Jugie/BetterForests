@@ -5,48 +5,72 @@
 > offscreen test recipe are in [docs/verification.md](docs/verification.md).
 
 A Sunrise **native mod** that makes the vegetation generating in forest biomes configurable, with
-knobs in one config file, read at registration — and makes all leaf blocks passable: the player
-and the mobs walk and fall straight through any canopy, which keeps its look (a block part on
-the `minecraft:leaves` tag answers the leaves' collision shape empty). Needs a game build whose
-block parts answer collision queries — upstream #5089/#5094, landed 2026-11-23 and present in the
-pinned dev build; the 2026-11-20 Nightly predates it. Verified with a controlled fall on the
-pinned build, with the mod installed the normal way (at startup): a player teleported eight
-blocks above a canopy column lands on the terrain below, not on the leaves.
+global knobs and a per-biome, per-type tree/bush density matrix in one config file, read at
+registration — and makes all leaf blocks passable: the player and the mobs walk and fall
+straight through any canopy, which keeps its look (a block part on the `minecraft:leaves` tag
+answers the leaves' collision shape empty). Needs a game build whose block parts answer
+collision queries — upstream #5089/#5094, landed 2026-11-23 and present in the pinned dev
+build; the 2026-11-20 Nightly predates it. Verified with a controlled fall on the pinned build,
+with the mod installed the normal way (at startup): a player teleported eight blocks above a
+canopy column lands on the terrain below, not on the leaves.
 
 ## Config
 
 `config/better_forests.toml` in the game folder (created with these defaults on first run):
 
 ```toml
-# How much of each vegetation generates in forest biomes, in units of vanilla's own
-# placement shapes. Worldgen data loads once per run, so changes apply the next start.
-# grass: the short-grass patches. 1 is vanilla, 4 the default, 9 the highest,
-# 0 removes them.
+# Global vegetation, in vanilla-worths:
+# grass: the short-grass patches. 1 is vanilla, 4 the default, 9 the highest, 0 removes them.
 grass = 4
 
-# tall_grass: extra patches of the two-block tall grass; vanilla gives forests none,
+# tall_grass: extra two-block tall-grass patches; vanilla gives forests none,
 # so 0 is vanilla and 8 the highest.
 tall_grass = 6
 
-# leaf_litter: the leaf-litter patch. 1 is vanilla, 9 the highest, 0 removes it
-# (forest's own litter comes from its trees and stays).
+# leaf_litter: the leaf-litter patch. 1 is vanilla, 9 the highest, 0 removes it.
 leaf_litter = 0
 
-# oak_trees: the forest trees' generation frequency in fifths of vanilla's
-# (the custom oaks and their birch share): 5 is vanilla, 0 removes them,
-# 40 is eight times vanilla.
-oak_trees = 5
-
-# fallen_trunks: the dead trunks on the forest floor, in fifths of vanilla's rare
-# rate: 5 is vanilla, 0 removes them, 100 is twenty times vanilla.
+# fallen_trunks: the dead trunks on the forest floor, in fifths of vanilla's rare rate:
+# 5 is vanilla, 0 removes them, 100 is twenty times vanilla.
 fallen_trunks = 5
+
+# Per biome and type: attempts per chunk (0..=63; 0 turns the type off).
+# Each attempt picks a random column and the type's ground/space check decides
+# whether it grows. The vanilla forest mix is roughly forest 8 oaks + 2 birches,
+# flower_forest 5 + 1, birch forests 10 birches. The mod's forest bushes are
+# 8 small + 4 big.
+
+[forest]
+oak_trees = 8
+birch_trees = 2
+small_bushes = 8
+big_bushes = 4
+
+[flower_forest]
+oak_trees = 5
+birch_trees = 1
+small_bushes = 0
+big_bushes = 0
+
+[birch_forest]
+oak_trees = 0
+birch_trees = 10
+small_bushes = 0
+big_bushes = 0
+
+[old_growth_birch_forest]
+oak_trees = 0
+birch_trees = 10
+small_bushes = 0
+big_bushes = 0
 ```
 
-Values are clamped to what the package ships; an unreadable file warns and uses the defaults.
-Worldgen data loads once per game run, before any world opens, so changed values take effect the
-next time the game starts — the same trade NeoForge's worldgen configs make. A knob of 0 removes
-the vanilla placed feature instead of adding units (`tall_grass` excepted: vanilla places none
-in these biomes, so 0 is simply no additions).
+Global values are clamped to what the package ships; matrix values to 0..=63. An unreadable
+file warns and uses the defaults. Worldgen data loads once per game run, before any world
+opens, so changed values take effect the next time the game starts (and only in new worlds) —
+the same trade NeoForge's worldgen configs make. A global knob of 0 removes the vanilla placed
+feature instead of adding units (`tall_grass` excepted: vanilla places none in these biomes).
+The matrix sections are independent: a biome can have any mix of oaks, birches and bushes.
 
 ## How it works
 
@@ -63,7 +87,10 @@ The mod ships 8 "unit" copies of each shape (`data/better_forests/worldgen/place
 and its `register` hook declares one `declare_biome_modifier` per unit used, attaching
 `grass − 1` / `tall_grass` / `leaf_litter − 1` units beside vanilla's own patches. A knob of m
 makes m × vanilla's attempts; at the vanilla value (1, or 0 for `tall_grass`) nothing is declared
-and the game generates vanilla exactly; at 0 the vanilla patch is taken out instead.
+and the game generates vanilla exactly; at 0 the vanilla patch is taken out instead. The tree
+and bush matrix does not use vanilla-worth units: its values are **attempts per chunk**, and its
+shipped units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so the code decomposes any
+0..=63 into one modifier per set bit.
 
 **The custom tree types** (`register_feature_type`): the standing forest trees are not vanilla's
 `minecraft:tree` at all. `better_forests:wide_canopy_oak` grows a 1-wide vanilla oak trunk under
@@ -99,8 +126,8 @@ while a fallen trunk has no such check.
 6..8 (25%), medium 8..10 (40%), tall 10..12 (25%) and giant 12..14 (10%); the birches over
 10..12, 12..15, 15..18 and 18..22 at the same selection chances. A forest mixes heights the way
 the measured histogram shows (peak at the medium band, a giant in roughly one tree in ten).
-Both forest and flower_forest use the same variant pools; the composite is entirely custom —
-no vanilla tree model is placed by it.
+Both forest and flower_forest use the same variant pools; the types place only custom tree
+models — no vanilla tree model is placed by them.
 
 **Decay control**: a filled circular disc keeps corner leaves whose leaf-graph distance to a
 log exceeds six — vanilla's decay bound — and they shed on the first random ticks (measured
@@ -114,25 +141,24 @@ far cells are what keep the rim ragged.
 
 **Leaf bushes**: `better_forests:leaf_bush` is a third feature type: a connected cluster of
 persistent oak leaves sitting on the ground — 2..3 leaves for a small bush (a pair or an L),
-5..6 for a big one (a 2×2 patch with one or two leaves above). Two placed features add them
-to `minecraft:forest` only for now, frequently: count 8 small and 4 big per chunk at
-`MOTION_BLOCKING_NO_LEAVES` (leaf-proof, so they sit under the custom canopies); a bush may
+5..6 for a big one (a 2×2 patch with one or two leaves above). The matrix gives every biome its
+own `small_bushes` / `big_bushes` attempts (defaults: forest 8 + 4, the other three biomes 0),
+at `MOTION_BLOCKING_NO_LEAVES` (leaf-proof, so they sit under the custom canopies); a bush may
 take the place of floor plants or leaf litter. Bushes place no logs; every leaf is passable
 like any other.
 
-The trees swap works the same way in fifths: vanilla's composite tree placed features come out
-of forest and flower_forest, and `oak_trees` units go in — each a copy of the custom composite
-(the custom birch share and the four custom oak variants) at a fifth of vanilla's attempt
-count (forest's ~10.1 attempts → units of 2; flower forest's ~6.1 → weighted units averaging
-1.2). Five units make vanilla's frequency. The units join only forest and flower_forest — the
-two biomes whose vanilla tree features they replace — so no vanilla tree stands beside a
-custom one. The birch forests get the custom birches in place of their vanilla `trees_birch`
-and `birch_tall` at vanilla's frequency (they keep their birch composition, only the model
-changes). Dappled forest, dark forest and pale garden keep their own vanilla trees: the mod
-never replaced those.
+The trees and bushes are a swap per biome: vanilla's tree feature goes out of each of the four
+matrix biomes (forest `trees_birch_and_oak_leaf_litter`, flower_forest `trees_flower_forest`,
+birch_forest `trees_birch`, old_growth_birch_forest `birch_tall`), and the configured oak,
+birch, small-bush and big-bush attempts go in — no vanilla tree stands beside a custom one.
+The default matrix reproduces the old mix (forest 8 oaks + 2 birches, flower_forest 5 + 1,
+birch forests 10 birches, forest 8 + 4 bushes). Dappled forest, dark forest and pale garden keep
+their own vanilla trees: the matrix does not cover those biomes (their grass and litter knobs
+still apply).
 
 The units are data files because the mod API declares biome modifiers but not placed features, so
-a knob chooses among the units the package ships, not arbitrary integers.
+the config chooses among the units the package ships, not arbitrary features. For the matrix the
+shipped units are powers of two, so every integer 0..=63 is reachable exactly.
 
 ## Verification
 
