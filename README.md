@@ -94,8 +94,8 @@ while a fallen trunk has no such check.
 6..8 (25%), medium 8..10 (40%), tall 10..12 (25%) and giant 12..14 (10%); the birches over
 10..12, 12..15, 15..18 and 18..22 at the same selection chances. A forest mixes heights the way
 the measured histogram shows (peak at the medium band, a giant in roughly one tree in ten).
-Both forest and flower_forest use the same variant pools; vanilla's separate 2%-beehive
-flower-forest oak is folded into it.
+Both forest and flower_forest use the same variant pools; the composite is entirely custom —
+no vanilla tree model is placed by it.
 
 **Decay control**: a filled circular disc keeps corner leaves whose leaf-graph distance to a
 log exceeds six — vanilla's decay bound — and they shed on the first random ticks (measured
@@ -107,12 +107,16 @@ the belt over the suspenders — grows the canopy leaves `persistent: true`, so 
 stands exactly as generated, for good. The distance still matters for the look: the dropped
 far cells are what keep the rim ragged.
 
-The trees swap works the same way in fifths: vanilla's composite tree placed feature comes out
+The trees swap works the same way in fifths: vanilla's composite tree placed features come out
 of forest and flower_forest, and `oak_trees` units go in — each a copy of the custom composite
-(the birch share, the tall fancy oak and the four custom oak variants) at a fifth of vanilla's
-attempt count (forest's ~10.1 attempts → units of 2; flower forest's ~6.1 → weighted units
-averaging 1.2). Five units make vanilla's frequency; the units only join the biomes vanilla's
-forest trees already generate in, so nothing new appears elsewhere.
+(the custom birch share and the four custom oak variants) at a fifth of vanilla's attempt
+count (forest's ~10.1 attempts → units of 2; flower forest's ~6.1 → weighted units averaging
+1.2). Five units make vanilla's frequency. The units join only forest and flower_forest — the
+two biomes whose vanilla tree features they replace — so no vanilla tree stands beside a
+custom one. The birch forests get the custom birches in place of their vanilla `trees_birch`
+and `birch_tall` at vanilla's frequency (they keep their birch composition, only the model
+changes). Dappled forest, dark forest and pale garden keep their own vanilla trees: the mod
+never replaced those.
 
 The units are data files because the mod API declares biome modifiers but not placed features, so
 a knob chooses among the units the package ships, not arbitrary integers.

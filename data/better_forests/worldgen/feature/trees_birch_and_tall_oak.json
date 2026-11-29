@@ -5,10 +5,6 @@
   {
    "chance": 0.2,
    "feature": "better_forests:birch_height_variants"
-  },
-  {
-   "chance": 0.1,
-   "feature": "better_forests:tall_fancy_oak_bees_0002_leaf_litter"
   }
  ]
 }

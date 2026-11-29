@@ -17,8 +17,9 @@
 //! - `oak_trees` — the forest trees' generation frequency, in fifths of vanilla's: 5 is vanilla
 //!   (the default), 0 removes them, 40 is eight times vanilla. The trees are custom: wide,
 //!   filled, ragged oaks in four height bands, and a birch share of very long straight trunks
-//!   under narrow, airy crowns that start low and run up the trunk. Both keep vanilla's ground
-//!   rule and under-tree litter.
+//!   under narrow, airy crowns that start low and run up the trunk. The same birches replace
+//!   vanilla's birches in the birch forests at vanilla's frequency. All custom trees keep
+//!   vanilla's ground rule and under-tree litter.
 //!
 //! Each knob ships 8 "unit" placed features — vanilla's own placement shapes and filters — and
 //! the register hook declares one `declare_biome_modifier` per unit used beside vanilla's patch,
@@ -632,16 +633,18 @@ impl Hooks for Mod {
                 }
             }
         }
-        // The oak swap at a multiple of vanilla's frequency: vanilla's composite placed feature
-        // goes out of its biomes, and `oak_trees` fifths go in — each unit one copy of the
-        // composite at a plain fifth of vanilla's attempt count. Five units make vanilla's
-        // frequency (10 of ~10.1 attempts); the units only join the biomes vanilla's trees
-        // already generate in. The game applies every addition before every removal, so the
-        // order here is only for reading.
-        for (id, biomes) in [
-            ("forest_trees", FOREST_BIOMES),
+        // The tree swap at a multiple of vanilla's frequency: the vanilla composite placed
+        // features go out of forest and flower_forest, and `oak_trees` fifths of the custom
+        // composite go in — oaks and the birch share only, no vanilla tree models. Each unit is
+        // one copy at a plain fifth of vanilla's attempt count; five units make vanilla's
+        // frequency (10 of ~10.1 attempts). The trees join only the two biomes whose vanilla
+        // tree features they replace. The game applies every addition before every removal, so
+        // the order here is only for reading.
+        let tree_removals: [(&str, &[&str]); 2] = [
+            ("forest_trees", &["minecraft:forest"]),
             ("flower_forest_trees", &["minecraft:flower_forest"]),
-        ] {
+        ];
+        for (id, biomes) in tree_removals {
             if let Err(error) = r.declare_biome_modifier(
                 &format!("remove_{id}"),
                 remove(if id == "forest_trees" {
@@ -656,7 +659,7 @@ impl Hooks for Mod {
         for unit in 1..=config.oak_trees.min(OAK_UNITS) {
             if let Err(error) = r.declare_biome_modifier(
                 &format!("oak_unit_{unit}"),
-                add(format!("oak_unit_{unit}"), FOREST_BIOMES),
+                add(format!("oak_unit_{unit}"), &["minecraft:forest"]),
             ) {
                 log::error!("better_forests: oak unit {unit} refused: {error:?}");
             }
@@ -665,6 +668,30 @@ impl Hooks for Mod {
                 add(format!("oak_flower_unit_{unit}"), &["minecraft:flower_forest"]),
             ) {
                 log::error!("better_forests: oak flower unit {unit} refused: {error:?}");
+            }
+        }
+        // The birch forests: vanilla's birch trees go out and the custom columnar birches take
+        // their place at vanilla's frequency — one placed feature each, with vanilla's own
+        // count and filters. These are not the `oak_trees` units: a birch forest keeps its
+        // composition of birches, only the model changes.
+        for (vanilla, custom, biomes) in [
+            ("minecraft:trees_birch", "birch_forest_trees", &["minecraft:birch_forest"][..]),
+            (
+                "minecraft:birch_tall",
+                "old_growth_birch_trees",
+                &["minecraft:old_growth_birch_forest"][..],
+            ),
+        ] {
+            if let Err(error) =
+                r.declare_biome_modifier(&format!("remove_{custom}"), remove(&[vanilla], biomes))
+            {
+                log::error!("better_forests: {custom} removal refused: {error:?}");
+            }
+            if let Err(error) = r.declare_biome_modifier(
+                &format!("add_{custom}"),
+                add(custom.to_string(), biomes),
+            ) {
+                log::error!("better_forests: {custom} refused: {error:?}");
             }
         }
         // The fallen trunks: the composites carry none any more, so the knob owns them all.
