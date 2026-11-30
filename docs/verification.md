@@ -21,6 +21,23 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Whitebeam collision fix and irregular crown (0.1.41)
+
+A code-declared block's collision Part alone did not reach the client's movement prediction:
+walking into a whitebeam-leaf wall stopped at z=2.79 while a birch-leaf wall let the player
+through (both from z=0.5). The block declaration now carries an empty `collision_shapes` entry
+(plus the Part); the same wall test moves the player 6.43 blocks for **both** whitebeam and
+birch leaves.
+
+The crown was too regular, so it now has a 5-wide ragged base, body discs that waist 1 in 3,
+rim cells dropped 1 in 2, branch arms that reach one or two blocks, two or three side tufts,
+a ragged shoulder and a 2–3-leaf tip. An isolated tree on a platform: 34 logs / 164 leaves,
+the top leaf at 12, every leaf at distance 1..4 from a log.
+
+Fresh seed-7 world: **812 whitebeam logs / 4 359 leaves**, 51 log components clustering into
+**37 trees** (21 complete 12-block crowns), against **80 birch trunk runs** in the same
+temperate biome. The one-attempt-per-chunk density is unchanged.
+
 ## Whitebeam (0.1.40)
 
 The whitebeam's blocks are code declarations: `better_forests:whitebeam_log` and

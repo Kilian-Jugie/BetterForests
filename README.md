@@ -113,11 +113,12 @@ crown that starts three or four blocks above the ground and runs up the trunk: t
 highest two layers thin to a single ragged ring, the body keeps a two-block radius, and rim
 cells drop out by chance — a silver birch's column, never wide. `better_forests:whitebeam` is
 the temperate biome's compact whitebeam: a 12-block crown whose leaves start 2–3 blocks up,
-around a trunk that forks at that height into two or three vertical stems. The crown is a
-7-wide ragged cylinder with a solid 5-wide shoulder and one top leaf; the lower trunk stays
-bare and the fork shows through the open underside. Its `whitebeam_log` and `whitebeam_leaves`
-are new blocks copying vanilla birch behaviour, with birch textures for now; the leaves carry
-the biome foliage tint and stay passable. Vanilla's under-tree litter is re-implemented in all
+around a trunk that forks at that height into two or three stems (some arms reach two blocks
+out). The crown is a ragged cylinder around 7 wide with a narrower 5-wide base, occasional
+waists, two or three side tufts, a ragged 5-wide shoulder and a 2–3-leaf tip; the lower trunk
+stays bare and the fork shows through the open underside. Its `whitebeam_log` and
+`whitebeam_leaves` are new blocks copying vanilla birch behaviour, with birch textures for now;
+the leaves carry the biome foliage tint, an empty collision shape and the passable part. Vanilla's under-tree litter is re-implemented in all
 types (the vanilla `place_on_ground` decorator belongs to `minecraft:tree`). The oaks and
 birches ship four height variants as configured features, differing only in their config JSON:
 the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the birches in `trunk_base`,

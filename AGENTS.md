@@ -26,7 +26,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
 | `src/trees/bell.rs` | `bell_canopy_oak`: the round bell-shaped temperate oak, including the ragged three-step crown and the lip-level collar |
-| `src/trees/whitebeam.rs` | `whitebeam`: the low-split, 12-block whitebeam crown + config schema |
+| `src/trees/whitebeam.rs` | `whitebeam`: the low-split, 12-block whitebeam crown, with waists and side tufts + config schema |
 | `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
@@ -76,9 +76,11 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `whitebeam_tree`).
 - **The whitebeam blocks are code declarations** in `src/lib.rs`: `better_forests:whitebeam_log`
   and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`, and their models reuse the
-  birch textures. A `VanillaTint::Foliage` block tint greens the leaves; the `minecraft:leaves`
-  tag and a direct `PassableLeaves` part keep them walk-through. The block items, loot tables,
-  mineable/log/leaves tags and names ship with them.
+  birch textures. A `VanillaTint::Foliage` block tint greens the leaves; the block declaration
+  carries an empty collision shape **and** a direct `PassableLeaves` part (a code-declared
+  block's client prediction did not follow the Part alone), so the leaves are walk-through like
+  vanilla leaves. The block items, loot tables, mineable/log/leaves tags and names ship with
+  them.
 - **Leaf bushes are a third feature type.** `better_forests:leaf_bush` places a connected
   cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground; the matrix decides
   how many attempts each biome gets.

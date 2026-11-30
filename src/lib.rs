@@ -33,9 +33,10 @@ mod trees;
 mod worldgen;
 
 use mod_api::{
-    Block, BlocksEvent, Hooks, RegisterBlockTintSourcesEvent, Registrar, RegistrationContext,
-    VanillaTint,
+    Block, BlockShapes, BlocksEvent, Hooks, RegisterBlockTintSourcesEvent, Registrar,
+    RegistrationContext, VanillaTint,
 };
+use std::collections::BTreeMap;
 
 #[derive(Default)]
 struct Mod;
@@ -53,12 +54,22 @@ impl Hooks for Mod {
 
     fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
         // The whitebeam's blocks copy vanilla birch behaviour for now; its models point at
-        // the birch textures. A leaf Part makes the leaves passable below.
+        // the birch textures. Declare the leaves' collision empty on the block declaration
+        // itself: the Part below also covers tagged leaves, but a code-declared block's
+        // client prediction needs the empty shape in its own block table.
         for (id, template) in [
             ("better_forests:whitebeam_log", "minecraft:birch_log"),
             ("better_forests:whitebeam_leaves", "minecraft:birch_leaves"),
         ] {
-            if let Err(error) = event.register(Block::new(id, template)) {
+            let mut block = Block::new(id, template);
+            if id == "better_forests:whitebeam_leaves" {
+                block.collision_shapes = Some(BlockShapes {
+                    properties: Vec::new(),
+                    values: BTreeMap::new(),
+                    default: Some(Vec::new()),
+                });
+            }
+            if let Err(error) = event.register(block) {
                 log::error!("better_forests: block {id} refused: {error:?}");
             }
         }

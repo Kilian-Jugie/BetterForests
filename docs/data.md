@@ -59,10 +59,11 @@ do their own ground/space checks.
 | `better_forests:whitebeam_log` | `minecraft:birch_log` | `blockstates/whitebeam_log.json`, `models/block/whitebeam_log{,_horizontal}.json`, `items/whitebeam_log.json`; birch log textures |
 | `better_forests:whitebeam_leaves` | `minecraft:birch_leaves` | `blockstates/whitebeam_leaves.json`, `models/block/whitebeam_leaves.json`, `items/whitebeam_leaves.json` (constant tint); birch leaves texture |
 
-The leaves are tinted with `VanillaTint::Foliage` in `src/lib.rs`, are in
-`data/minecraft/tags/block/leaves.json`, and are attached to `PassableLeaves` directly, so they
-stay walk-through. The log joins `minecraft:logs` / `logs_that_burn` and the `mineable/axe` tag;
-the leaves join `mineable/hoe`. Their drops are in
+The leaves are tinted with `VanillaTint::Foliage` in `src/lib.rs`, carry an empty
+`collision_shapes` declaration (the code-declared block's client prediction did not follow the
+Part alone), are in `data/minecraft/tags/block/leaves.json`, and are attached to
+`PassableLeaves` directly, so they stay walk-through. The log joins `minecraft:logs` /
+`logs_that_burn` and the `mineable/axe` tag; the leaves join `mineable/hoe`. Their drops are in
 `data/better_forests/loot_table/blocks/whitebeam_{log,leaves}.json`.
 
 ### Mirrors
