@@ -80,10 +80,10 @@ impl Hooks for Mod {
         _: &RegistrationContext,
         event: &mut RegisterBlockTintSourcesEvent<'_>,
     ) {
-        // The birch leaf texture is greyscale; give its copy the same biome foliage tint
-        // vanilla gives birch leaves.
+        // Vanilla birch leaves use a fixed tint (0x80A755), not the biome foliage colour.
+        // Use the same so the whitebeam's copied birch texture reads as birch, not greener.
         event.sources.register(
-            vec![VanillaTint::Foliage.into()],
+            vec![VanillaTint::Constant(0xFF80A755).into()],
             vec!["better_forests:whitebeam_leaves".into()],
         );
     }

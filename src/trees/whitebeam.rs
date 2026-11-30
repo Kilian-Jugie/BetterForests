@@ -29,7 +29,7 @@ pub(super) struct Whitebeam {
 pub(super) fn schema() -> Vec<DatapackField> {
     vec![
         int_field("top", 4, 32, 12),
-        int_field("crown_radius", 1, 5, 3),
+        int_field("crown_radius", 1, 5, 4),
         int_field("split_base", 1, 16, 2),
         int_field("split_rand", 0, 4, 1),
         int_field("branches", 2, 4, 2),

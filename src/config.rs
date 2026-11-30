@@ -11,8 +11,8 @@
 //! 0..=[`MAX_ATTEMPTS`]: the game draws that many random columns in the chunk and each type's
 //! own ground/space check decides whether it grows. The default matrix reproduces vanilla's
 //! mix (`forest` 8 oaks + 2 birches, birch forests 10 birches) plus the mod's forest bushes
-//! (8 small + 4 big), the same mix in the new temperate biome, and one whitebeam attempt there
-//! (half the birch rate). The five values are independent.
+//! (8 small + 4 big), the same mix in the new temperate biome, plus two whitebeam attempts there.
+//! The five values are independent.
 //!
 //! A missing file is written with [`default_config`]; a broken one warns and uses [`DEFAULTS`].
 //! Worldgen loads once per run, before any world opens: edits apply on the next start and
@@ -59,8 +59,8 @@ pub(crate) struct BiomeDensity {
 }
 
 /// The default matrix: vanilla's forest mix, the mod's forest bushes, birches only in the
-/// birch forests, and one whitebeam attempt in the mod's temperate biome (half the birch
-/// rate there). The mod's temperate biome otherwise takes the forest mix.
+/// birch forests, and two whitebeam attempts in the mod's temperate biome. The mod's
+/// temperate biome otherwise takes the forest mix.
 pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
     BiomeDensity {
         oak: 8,
@@ -93,7 +93,7 @@ pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
     BiomeDensity {
         oak: 8,
         birch: 2,
-        whitebeam: 1,
+        whitebeam: 2,
         small_bush: 8,
         big_bush: 4,
     },
@@ -218,7 +218,7 @@ fn default_config() -> String {
          # picks a random column and the type's ground/space check decides whether it grows.\n\
          # The vanilla forest mix is roughly forest 8 oaks + 2 birches, flower_forest 5 + 1,\n\
          # birch forests 10 birches. The mod's forest bushes are 8 small + 4 big; the temperate\n\
-         # biome adds one whitebeam attempt (half its birch rate).\n",
+         # biome adds two whitebeam attempts.\n",
         DEFAULTS.grass,
         1 + UNITS,
         DEFAULTS.grass,

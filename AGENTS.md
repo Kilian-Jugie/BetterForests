@@ -50,7 +50,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `small_bushes`, `big_bushes`. The shipped units are **powers of two** (`oak_unit_1` …
   `oak_unit_32`), so `src/worldgen.rs` decomposes each value exactly with one modifier per set
   bit. Defaults: forest 8 oaks + 2 birches + 8 small + 4 big bushes, flower_forest 5 + 1, birch
-  forests 10 birches, no bushes, temperate 8 + 2 + 1 whitebeam + 8 + 4.
+  forests 10 birches, no bushes, temperate 8 + 2 + 2 whitebeam + 8 + 4.
 - **The mod's own biome is introduced by a biome region.** `src/region.rs` declares
   `better_forests:temperate_broadleaf_forest` in the Overworld: the game splits the world into
   ~512-block areas, vanilla's layout is one region of weight 10, and this region (weight 10)
@@ -76,7 +76,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `whitebeam_tree`).
 - **The whitebeam blocks are code declarations** in `src/lib.rs`: `better_forests:whitebeam_log`
   and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`, and their models reuse the
-  birch textures. A `VanillaTint::Foliage` block tint greens the leaves; the block declaration
+  birch textures. A `VanillaTint::Constant(0xFF80A755)` block tint matches vanilla birch leaves; the block declaration
   carries an empty collision shape **and** a direct `PassableLeaves` part (a code-declared
   block's client prediction did not follow the Part alone), so the leaves are walk-through like
   vanilla leaves. The block items, loot tables, mineable/log/leaves tags and names ship with

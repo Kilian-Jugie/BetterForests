@@ -38,7 +38,7 @@ fallen_trunks = 5
 # Each attempt picks a random column and the type's ground/space check decides
 # whether it grows. The vanilla forest mix is roughly forest 8 oaks + 2 birches,
 # flower_forest 5 + 1, birch forests 10 birches. The mod's forest bushes are
-# 8 small + 4 big; the temperate biome adds one whitebeam attempt (half its birch rate).
+# 8 small + 4 big; the temperate biome adds two whitebeam attempts.
 
 [forest]
 oak_trees = 8
@@ -71,7 +71,7 @@ big_bushes = 0
 [temperate_broadleaf_forest]
 oak_trees = 8
 birch_trees = 2
-whitebeam_trees = 1
+whitebeam_trees = 2
 small_bushes = 8
 big_bushes = 4
 ```
@@ -114,11 +114,12 @@ highest two layers thin to a single ragged ring, the body keeps a two-block radi
 cells drop out by chance — a silver birch's column, never wide. `better_forests:whitebeam` is
 the temperate biome's compact whitebeam: a 12-block crown whose leaves start 2–3 blocks up,
 around a trunk that forks at that height into two or three stems (some arms reach two blocks
-out). The crown is a ragged cylinder around 7 wide with a narrower 5-wide base, occasional
-waists, two or three side tufts, a ragged 5-wide shoulder and a 2–3-leaf tip; the lower trunk
+out). The crown is a ragged cylinder around 9 wide with a narrower 7-wide base, occasional
+waists, two or three side tufts, a ragged 7-wide shoulder and a 2–3-leaf tip; the lower trunk
 stays bare and the fork shows through the open underside. Its `whitebeam_log` and
 `whitebeam_leaves` are new blocks copying vanilla birch behaviour, with birch textures for now;
-the leaves carry the biome foliage tint, an empty collision shape and the passable part. Vanilla's under-tree litter is re-implemented in all
+the leaves carry the same fixed birch green tint (0x80A755) as vanilla birch leaves, an
+empty collision shape and the passable part. Vanilla's under-tree litter is re-implemented in all
 types (the vanilla `place_on_ground` decorator belongs to `minecraft:tree`). The oaks and
 birches ship four height variants as configured features, differing only in their config JSON:
 the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the birches in `trunk_base`,

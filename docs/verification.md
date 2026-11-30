@@ -21,6 +21,21 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Whitebeam width, frequency and birch tint (0.1.42)
+
+The crown body is now radius 4 (**9 wide** at the axes; the base and shoulder are 7 wide, side
+tufts reach 11). The default density is **2 attempts/chunk** in the temperate biome, up from 1.
+
+The leaf tint changed from `VanillaTint::Foliage` (the biome's foliage colour, which was
+greener/darker) to `VanillaTint::Constant(0xFF80A755)` — the same `Tint::Constant(0x80A755)`
+the vanilla mesher uses for birch leaves. The whitebeam leaves now read like birch leaves
+instead of taking the biome tint.
+
+Fresh seed-7 world: **1 244 whitebeam logs / 14 118 leaves**, 86 log components clustering into
+**60 trees** (32 complete 12-block crowns), against **80 birch trunk runs** in the same
+temperate biome. The isolated tree had 365 leaves / 34 logs, top 12, distances 1..5. The
+collision fix from 0.1.41 is unchanged (whitebeam and birch walls both move the player 6.43).
+
 ## Whitebeam collision fix and irregular crown (0.1.41)
 
 A code-declared block's collision Part alone did not reach the client's movement prediction:

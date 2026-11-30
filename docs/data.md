@@ -14,7 +14,7 @@ generated at runtime. `../AGENTS.md` explains the biome modifiers that point at 
 | `temperate_oak_variant_{short,medium,tall,giant}.json` | the four temperate oaks: the forest variants one block taller |
 | `temperate_oak_bell.json` | `better_forests:bell_canopy_oak`: the bell (trunk 16..19, mouth radius 7, bell height 9, ragged three-step crown above the flat cap and a collar starting at the lip) |
 | `temperate_oak_variants.json` | random selector: 8% bell, then the four temperate oaks; the `temperate_oak` units' feature |
-| `whitebeam_tree.json` | `better_forests:whitebeam` config (top 12, crown radius 3, split 2 + rand, 2 + rand branches) |
+| `whitebeam_tree.json` | `better_forests:whitebeam` config (top 12, crown radius 4, split 2 + rand, 2 + rand branches) |
 | `leaf_bush_small.json` | `better_forests:leaf_bush` with `min_leaves` 2, `max_leaves` 3 |
 | `leaf_bush_big.json` | `better_forests:leaf_bush` with `min_leaves` 5, `max_leaves` 6 |
 | `fallen_trunk.json` | fallen oak/birch selector used by the fallen units |
@@ -59,8 +59,8 @@ do their own ground/space checks.
 | `better_forests:whitebeam_log` | `minecraft:birch_log` | `blockstates/whitebeam_log.json`, `models/block/whitebeam_log{,_horizontal}.json`, `items/whitebeam_log.json`; birch log textures |
 | `better_forests:whitebeam_leaves` | `minecraft:birch_leaves` | `blockstates/whitebeam_leaves.json`, `models/block/whitebeam_leaves.json`, `items/whitebeam_leaves.json` (constant tint); birch leaves texture |
 
-The leaves are tinted with `VanillaTint::Foliage` in `src/lib.rs`, carry an empty
-`collision_shapes` declaration (the code-declared block's client prediction did not follow the
+The leaves are tinted with `VanillaTint::Constant(0xFF80A755)` in `src/lib.rs` (the fixed
+birch green, not biome foliage), carry an empty `collision_shapes` declaration (the code-declared block's client prediction did not follow the
 Part alone), are in `data/minecraft/tags/block/leaves.json`, and are attached to
 `PassableLeaves` directly, so they stay walk-through. The log joins `minecraft:logs` /
 `logs_that_burn` and the `mineable/axe` tag; the leaves join `mineable/hoe`. Their drops are in
