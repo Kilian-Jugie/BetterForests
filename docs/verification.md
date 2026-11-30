@@ -21,6 +21,20 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Branched leaf variants (0.1.49)
+
+All custom trees now place `branched_{oak,birch,whitebeam}_leaves` on inner leaves within
+2 blocks horizontally of a log; the chance is 62% / 38% / 14% in the lower / middle / upper
+height bands. The variants use a two-cube model: tinted normal leaves plus an untinted
+log-coloured twig overlay on the four sides. They have no items, are in `#minecraft:leaves`,
+keep the empty collision shape/passable Part, and their loot tables drop normal leaves with
+shears/silk touch.
+
+A seed-7 generated world counted 42 075 branched oak leaves, 1 983 branched birch and 4 095
+branched whitebeam. An isolated whitebeam: 98 branched of 332 leaves (29.5%); the bottom
+layers held 64 branched vs 71 normal leaves, while the top three layers had 4 branched vs 57
+normal. The twig overlays rendered in game; the test client was quit afterwards.
+
 ## Subtle square end grain (0.1.48)
 
 Lower the end-grain ring contrast: the alternating square rings now use `RING_LIGHT`

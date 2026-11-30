@@ -31,8 +31,9 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
 | `tools/generate_whitebeam_log.py` | reproducible 16×16 whitebeam log side/top texture generator (Pillow) |
-| `data/better_forests/loot_table/blocks/` | whitebeam log/leaves drops |
-| `assets/better_forests/` | whitebeam blockstates/models/items, pale leaf and light-brown bark textures, names |
+| `tools/generate_branch_overlays.py` | oak/birch/whitebeam twig overlays for branched leaves |
+| `data/better_forests/loot_table/blocks/` | whitebeam log/leaves and branched-leaf drops |
+| `assets/better_forests/` | whitebeam/branched blockstates/models, pale leaf, bark and twig textures, names |
 | `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
 | `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
 | `docs/data.md` | data-file family map and the two data rules |
@@ -85,6 +86,12 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   block's client prediction did not follow the Part alone), so the leaves are walk-through like
   vanilla leaves. The block items, loot tables, mineable/log/leaves tags and names ship with
   them.
+- **Branched leaves are a second leaf layer.** `place_tree_plan` can place
+  `branched_{oak,birch,whitebeam}_leaves` on leaves within two blocks horizontally of a log;
+  the chance is 62% in the lower third, 38% in the middle and 14% in the top. The block model
+  draws the tinted leaf cube plus a slightly inflated, untinted branch overlay on the four
+  sides. The variants have no items; the tag/part keeps them passable and the loot tables drop
+  the normal leaves with shears/silk touch.
 - **Textures are generated, not hand-painted.** The whitebeam log side/top come from
   `tools/generate_whitebeam_log.py`; the side must stay a seamless 16×16 tile with many small
   vertical strokes and no large recognisable patch. See [`docs/textures.md`](docs/textures.md)
@@ -115,6 +122,7 @@ cargo test                 # config parser only, no game
 cargo sunrise-mod build    # packs target/sunrise-mod/better_forests.smod
 . env.sh; run --world W --creative
 python3 tools/generate_whitebeam_log.py --preview target/texture-previews
+python3 tools/generate_branch_overlays.py --preview target/texture-previews
 ```
 
 The pinned build's game and prepared resources already exist in the workspace

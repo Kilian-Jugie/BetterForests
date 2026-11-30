@@ -34,6 +34,9 @@ pub(crate) fn register(r: &mut dyn Registrar) {
         "minecraft:dark_oak_leaves",
         "minecraft:pale_oak_leaves",
         "better_forests:whitebeam_leaves",
+        "better_forests:branched_oak_leaves",
+        "better_forests:branched_birch_leaves",
+        "better_forests:branched_whitebeam_leaves",
     ] {
         let key = r.block_key(name);
         r.block_part(key, PassableLeaves);

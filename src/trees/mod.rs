@@ -88,6 +88,9 @@ pub(crate) fn register(r: &mut dyn Registrar) {
     let birch_leaves = r.block_key("minecraft:birch_leaves");
     let whitebeam_log = r.block_key("better_forests:whitebeam_log");
     let whitebeam_leaves = r.block_key("better_forests:whitebeam_leaves");
+    let branched_oak = r.block_key("better_forests:branched_oak_leaves");
+    let branched_birch = r.block_key("better_forests:branched_birch_leaves");
+    let branched_whitebeam = r.block_key("better_forests:branched_whitebeam_leaves");
     let litter = r.block_key("minecraft:leaf_litter");
     let replaceable = r.tag_key("minecraft:replaceable");
     r.register_feature_type(
@@ -96,6 +99,7 @@ pub(crate) fn register(r: &mut dyn Registrar) {
         oak::WideCanopyOak {
             log: oak_log,
             leaves: oak_leaves,
+            branched_leaves: branched_oak,
             litter,
             replaceable,
         },
@@ -106,6 +110,7 @@ pub(crate) fn register(r: &mut dyn Registrar) {
         birch::ColumnarBirch {
             log: birch_log,
             leaves: birch_leaves,
+            branched_leaves: branched_birch,
             litter,
             replaceable,
         },
@@ -116,6 +121,7 @@ pub(crate) fn register(r: &mut dyn Registrar) {
         bell::BellCanopyOak {
             log: oak_log,
             leaves: oak_leaves,
+            branched_leaves: branched_oak,
             litter,
             replaceable,
         },
@@ -126,6 +132,7 @@ pub(crate) fn register(r: &mut dyn Registrar) {
         whitebeam::Whitebeam {
             log: whitebeam_log,
             leaves: whitebeam_leaves,
+            branched_leaves: branched_whitebeam,
             litter,
             replaceable,
         },
@@ -189,13 +196,16 @@ fn leaf_distances(logs: &[LogCell], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u8
     dist
 }
 
-/// Places the plan's logs, then its leaves at their decay distance. A blocked position is
-/// skipped, not fatal. Returns whether anything was placed.
+/// Places the plan's logs, then its leaves at their decay distance. Leaves close to a log and
+/// low in the crown have a chance to use the branched variant, so twig overlays appear near the
+/// trunk and mostly at the bottom. A blocked position is skipped, not fatal. Returns whether
+/// anything was placed.
 fn place_tree_plan(
     context: &mut dyn FeatureContext,
     origin: [i32; 3],
     log_block: BlockKey,
     leaves: BlockKey,
+    branched_leaves: BlockKey,
     replaceable: mod_api::TagKey,
     logs: &[LogCell],
     canopy: &[[i32; 3]],
@@ -203,6 +213,9 @@ fn place_tree_plan(
     let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
     let known_shape = flags | BlockUpdateFlags::KNOWN_SHAPE;
     let dist = leaf_distances(logs, canopy);
+    let bottom = canopy.iter().map(|cell| cell[1]).min().unwrap_or(0);
+    let top = canopy.iter().map(|cell| cell[1]).max().unwrap_or(bottom);
+    let span = (top - bottom).max(1);
     let mut placed = false;
     for log in logs {
         let [dx, dy, dz] = log.pos;
@@ -234,9 +247,27 @@ fn place_tree_plan(
         {
             continue;
         }
+        let near_trunk = logs.iter().any(|log| {
+            let dx = log.pos[0] - cell[0];
+            let dz = log.pos[2] - cell[2];
+            dx * dx + dz * dz <= 4
+        });
+        let height = (cell[1] - bottom) * 100 / span;
+        let chance = if height < 35 {
+            62
+        } else if height < 70 {
+            38
+        } else {
+            14
+        };
+        let leaf_block = if near_trunk && context.random().next_int_bound(100) < chance {
+            branched_leaves
+        } else {
+            leaves
+        };
         let d_text = d.to_string();
         let state = context.state_with(
-            leaves,
+            leaf_block,
             &[
                 ("distance", d_text.as_str()),
                 ("persistent", "true"),

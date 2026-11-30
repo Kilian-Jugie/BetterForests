@@ -54,15 +54,26 @@ impl Hooks for Mod {
 
     fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
         // The whitebeam's blocks copy vanilla birch behaviour; the log model points at the birch
-        // log textures and the leaves use the new whitebeam texture. Declare the leaves' collision empty on the block declaration
-        // itself: the Part below also covers tagged leaves, but a code-declared block's
-        // client prediction needs the empty shape in its own block table.
-        for (id, template) in [
-            ("better_forests:whitebeam_log", "minecraft:birch_log"),
-            ("better_forests:whitebeam_leaves", "minecraft:birch_leaves"),
+        // log textures and the leaves use the new whitebeam texture. The branched leaves are
+        // worldgen-only variants: no items, just leaf blocks with an untinted twig overlay.
+        // Declare every leaf's collision empty on the block declaration itself: the Part below
+        // also covers tagged leaves, but a code-declared block's client prediction needs the
+        // empty shape in its own block table.
+        let leaves = [
+            "better_forests:whitebeam_leaves",
+            "better_forests:branched_oak_leaves",
+            "better_forests:branched_birch_leaves",
+            "better_forests:branched_whitebeam_leaves",
+        ];
+        for (id, template, item) in [
+            ("better_forests:whitebeam_log", "minecraft:birch_log", true),
+            ("better_forests:whitebeam_leaves", "minecraft:birch_leaves", true),
+            ("better_forests:branched_oak_leaves", "minecraft:oak_leaves", false),
+            ("better_forests:branched_birch_leaves", "minecraft:birch_leaves", false),
+            ("better_forests:branched_whitebeam_leaves", "minecraft:birch_leaves", false),
         ] {
-            let mut block = Block::new(id, template);
-            if id == "better_forests:whitebeam_leaves" {
+            let mut block = Block::new(id, template).with_item(item);
+            if leaves.contains(&id) {
                 block.collision_shapes = Some(BlockShapes {
                     properties: Vec::new(),
                     values: BTreeMap::new(),
@@ -81,10 +92,22 @@ impl Hooks for Mod {
         event: &mut RegisterBlockTintSourcesEvent<'_>,
     ) {
         // The pale whitebeam leaf texture is tinted a darker green than birch (0x4E6A37), so the
-        // whitebeam reads dark while keeping its own silvery leaf pattern.
+        // whitebeam reads dark while keeping its own silvery leaf pattern. The branched leaves
+        // use the same leaf tints; their twig overlay has no tintindex and keeps log colours.
         event.sources.register(
             vec![VanillaTint::Constant(0xFF4E6A37).into()],
-            vec!["better_forests:whitebeam_leaves".into()],
+            vec![
+                "better_forests:whitebeam_leaves".into(),
+                "better_forests:branched_whitebeam_leaves".into(),
+            ],
+        );
+        event.sources.register(
+            vec![VanillaTint::Foliage.into()],
+            vec!["better_forests:branched_oak_leaves".into()],
+        );
+        event.sources.register(
+            vec![VanillaTint::Constant(0xFF80A755).into()],
+            vec!["better_forests:branched_birch_leaves".into()],
         );
     }
 }

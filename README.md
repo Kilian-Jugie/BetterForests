@@ -146,6 +146,13 @@ sit two layers above the lip, hidden under the closed layer over the mouth, so t
 stays within the leaf-decay bound. The collar surrounds the trunk, which continues below it.
 The forest, flower forest and birch forests keep the original oak and birch selectors.
 
+**Branched leaves**: all four custom tree types turn a fraction of their inner, lower
+leaves into a new variant (`branched_oak_leaves`, `branched_birch_leaves`,
+`branched_whitebeam_leaves`). The block keeps the normal leaf tint and adds an untinted,
+log-coloured twig overlay on its side faces. Placement favours leaves within two blocks of a
+trunk/branch and the bottom two-thirds of the crown (62% / 38% / 14% by height band), so the
+little branches are frequent and visible without covering the upper crown.
+
 **Fallen trunks**: the composites carry none any more — the `fallen_trunks` knob owns them.
 Each of its 100 shipped units is a copy of a fallen-trunk placed feature (a 5:1 oak:birch
 random selector over vanilla's `fallen_oak_tree` / `fallen_birch_tree`) whose count is a

@@ -14,6 +14,7 @@ use crate::common::{field, int_field, on_dirt_ground};
 pub(super) struct WideCanopyOak {
     pub(super) log: BlockKey,
     pub(super) leaves: BlockKey,
+    pub(super) branched_leaves: BlockKey,
     pub(super) litter: BlockKey,
     /// The blocks a trunk or arm log may replace (the `minecraft:replaceable` tag).
     pub(super) replaceable: mod_api::TagKey,
@@ -112,6 +113,7 @@ impl FeatureType for WideCanopyOak {
             origin,
             self.log,
             self.leaves,
+            self.branched_leaves,
             self.replaceable,
             &logs,
             &canopy,
