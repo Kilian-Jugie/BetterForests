@@ -90,8 +90,10 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `branched_{oak,birch,whitebeam}_leaves` on leaves within two blocks horizontally of a log;
   the chance is 62% in the lower third, 38% in the middle and 14% in the top. The block model
   draws the tinted leaf cube plus a slightly inflated, untinted branch overlay on all six
-  faces. The variants have items and item models, so creative pick-block works; the tag/part
-  keeps them passable and the loot tables drop the branched block with shears/silk touch.
+  faces. Each branched blockstate lists four equal-weight `y` rotations (0/90/180/270) of the
+  same model, so twig orientation varies per position at zero extra atlas cost. The variants
+  have items and item models, so creative pick-block works; the tag/part keeps them passable
+  and the loot tables drop the branched block with shears/silk touch.
 - **Textures are generated, not hand-painted.** The whitebeam log side/top come from
   `tools/generate_whitebeam_log.py`; the side must stay a seamless 16×16 tile with many small
   vertical strokes and no large recognisable patch. See [`docs/textures.md`](docs/textures.md)

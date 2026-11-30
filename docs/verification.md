@@ -21,6 +21,13 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Twig rotation variants (0.1.52)
+
+Each branched leaf blockstate now has four equal-weight `y` rotations (0/90/180/270) of the
+same model, so the twig overlay direction varies per block position with no new textures or
+atlas texels. The weighted variants loaded without model errors in a 30-frame offscreen run;
+the item model and placement are unchanged.
+
 ## Branched leaf items and full-face overlays (0.1.51)
 
 The twig overlay now covers the top and bottom faces too, not just the four sides. The three

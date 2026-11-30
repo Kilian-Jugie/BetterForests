@@ -149,8 +149,9 @@ The forest, flower forest and birch forests keep the original oak and birch sele
 **Branched leaves**: all four custom tree types turn a fraction of their inner, lower
 leaves into a new variant (`branched_oak_leaves`, `branched_birch_leaves`,
 `branched_whitebeam_leaves`). The block keeps the normal leaf tint and adds an untinted,
-subtle twig overlay on all six faces, coloured between the log and the leaves. The variants
-are pickable items. Placement favours leaves within two blocks of a
+subtle twig overlay on all six faces, coloured between the log and the leaves. Each
+blockstate has four equal-weight `y` rotations of the twig model, so neighbouring leaves show
+different twig orientations with no extra textures. The variants are pickable items. Placement favours leaves within two blocks of a
 trunk/branch and the bottom two-thirds of the crown (62% / 38% / 14% by height band), so the
 little branches are frequent and visible without covering the upper crown.
 
