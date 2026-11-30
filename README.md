@@ -118,9 +118,10 @@ out). The crown is a ragged cylinder around 9 wide with a narrower 7-wide base, 
 waists, two or three side tufts, a ragged 7-wide shoulder, and a ragged leaf cap at the top
 that covers the stem tops; the lower trunk stays bare and the fork shows through the open
 underside. Its `whitebeam_log` and `whitebeam_leaves` are new blocks copying vanilla birch
-behaviour: the log reuses the birch log textures, while the leaves now use a dedicated 16×16
-whitebeam texture — small, pale leaf clusters, noticeably whiter than birch — with the fixed
-birch green tint, an empty collision shape and the passable part. Vanilla's under-tree litter is re-implemented in all
+behaviour: the log has its own dark, smooth brown bark and end-grain textures with pale
+patches and a little green, while the leaves keep the dedicated 16×16 pale small-leaf texture
+under a darker whitebeam-green tint. The leaves also carry an empty collision shape and the
+passable part. Vanilla's under-tree litter is re-implemented in all
 types (the vanilla `place_on_ground` decorator belongs to `minecraft:tree`). The oaks and
 birches ship four height variants as configured features, differing only in their config JSON:
 the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the birches in `trunk_base`,

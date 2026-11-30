@@ -80,10 +80,10 @@ impl Hooks for Mod {
         _: &RegistrationContext,
         event: &mut RegisterBlockTintSourcesEvent<'_>,
     ) {
-        // Vanilla birch leaves use a fixed tint (0x80A755), not the biome foliage colour.
-        // Use the same so the whitebeam's copied birch texture reads as birch, not greener.
+        // The pale whitebeam leaf texture is tinted a darker green than birch (0x55743C), so the
+        // whitebeam reads dark while keeping its own silvery leaf pattern.
         event.sources.register(
-            vec![VanillaTint::Constant(0xFF80A755).into()],
+            vec![VanillaTint::Constant(0xFF55743C).into()],
             vec!["better_forests:whitebeam_leaves".into()],
         );
     }

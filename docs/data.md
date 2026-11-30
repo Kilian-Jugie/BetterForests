@@ -56,11 +56,11 @@ do their own ground/space checks.
 
 | Block | Template | Assets |
 |---|---|---|
-| `better_forests:whitebeam_log` | `minecraft:birch_log` | `blockstates/whitebeam_log.json`, `models/block/whitebeam_log{,_horizontal}.json`, `items/whitebeam_log.json`; birch log textures |
+| `better_forests:whitebeam_log` | `minecraft:birch_log` | `blockstates/whitebeam_log.json`, `models/block/whitebeam_log{,_horizontal}.json`, `items/whitebeam_log.json`; dark smooth `whitebeam_log.png` side + `whitebeam_log_top.png` end grain |
 | `better_forests:whitebeam_leaves` | `minecraft:birch_leaves` | `blockstates/whitebeam_leaves.json`, `models/block/whitebeam_leaves.json`, `items/whitebeam_leaves.json` (constant tint); new 16×16 `textures/block/whitebeam_leaves.png` (pale small-leaf pattern) |
 
-The leaves are tinted with `VanillaTint::Constant(0xFF80A755)` in `src/lib.rs` (the fixed
-birch green, not biome foliage), use the 16×16 `whitebeam_leaves.png` pattern, carry an empty
+The leaves are tinted with `VanillaTint::Constant(0xFF55743C)` in `src/lib.rs` (a darker
+whitebeam green), use the 16×16 `whitebeam_leaves.png` pattern, carry an empty
 `collision_shapes` declaration (the code-declared block's client prediction did not follow the
 Part alone), are in `data/minecraft/tags/block/leaves.json`, and are attached to
 `PassableLeaves` directly, so they stay walk-through. The log joins `minecraft:logs` /

@@ -21,6 +21,14 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Darker leaves and brown log textures (0.1.44)
+
+The leaf pattern is unchanged; the block and item tint darkens from `0x80A755` to
+`0x55743C`, so the pale texture reads as a dark whitebeam green. The logs now use dedicated
+16×16 `whitebeam_log.png` (smooth dark-brown bark with pale tan patches and muted green
+lichen) and `whitebeam_log_top.png` (soft end-grain rings with a little green at the rim); the
+models point at those textures instead of the birch log. Verified in game with a placed tree.
+
 ## Whitebeam top cap and dedicated leaf texture (0.1.43)
 
 The top now has a ragged 5-wide leaf disc at `top`, with a leaf forced over every branch-stem

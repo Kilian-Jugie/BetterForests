@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/cube_column_horizontal",
  "textures": {
-  "end": "minecraft:block/birch_log_top",
-  "side": "minecraft:block/birch_log"
+  "end": "better_forests:block/whitebeam_log_top",
+  "side": "better_forests:block/whitebeam_log"
  }
 }
