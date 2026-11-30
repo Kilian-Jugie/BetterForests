@@ -33,8 +33,8 @@ mod trees;
 mod worldgen;
 
 use mod_api::{
-    Block, BlockShapes, BlocksEvent, Hooks, RegisterBlockTintSourcesEvent, Registrar,
-    RegistrationContext, VanillaTint,
+    Block, BlockShapes, BlockStateProperty, BlocksEvent, Hooks, RegisterBlockTintSourcesEvent,
+    Registrar, RegistrationContext, VanillaTint,
 };
 use std::collections::BTreeMap;
 
@@ -78,6 +78,15 @@ impl Hooks for Mod {
             ),
         ] {
             let mut block = Block::new(id, template);
+            if id.starts_with("better_forests:branched_") {
+                block.state_properties.insert(
+                    "twig".into(),
+                    BlockStateProperty::Enum {
+                        values: vec!["0".into(), "1".into(), "2".into(), "3".into()],
+                    },
+                );
+                block.default_state.insert("twig".into(), "0".into());
+            }
             if leaves.contains(&id) {
                 block.collision_shapes = Some(BlockShapes {
                     properties: Vec::new(),

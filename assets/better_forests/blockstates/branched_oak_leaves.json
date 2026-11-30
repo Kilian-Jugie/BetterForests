@@ -1,26 +1,20 @@
 {
  "variants": {
-  "": [
-   {
-    "model": "better_forests:block/branched_oak_leaves",
-    "y": 0,
-    "weight": 1
-   },
-   {
-    "model": "better_forests:block/branched_oak_leaves",
-    "y": 90,
-    "weight": 1
-   },
-   {
-    "model": "better_forests:block/branched_oak_leaves",
-    "y": 180,
-    "weight": 1
-   },
-   {
-    "model": "better_forests:block/branched_oak_leaves",
-    "y": 270,
-    "weight": 1
-   }
-  ]
+  "twig=0": {
+   "model": "better_forests:block/branched_oak_leaves",
+   "y": 0
+  },
+  "twig=1": {
+   "model": "better_forests:block/branched_oak_leaves",
+   "y": 90
+  },
+  "twig=2": {
+   "model": "better_forests:block/branched_oak_leaves",
+   "y": 180
+  },
+  "twig=3": {
+   "model": "better_forests:block/branched_oak_leaves",
+   "y": 270
+  }
  }
 }

@@ -21,6 +21,15 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Altitude-aware twig variants (0.1.53)
+
+Replace the position-hashed weighted rotations with an explicit `twig` enum property (0..3,
+default 0) on each branched leaf block. Its blockstate maps `twig=0..3` to `y` rotations
+0/90/180/270; worldgen sets the value from `(origin_y + leaf_y + 3*x + 5*z) mod 4`. A vertical
+stack now cycles 1/2/3/0 instead of possibly reusing the same weighted choice. An isolated
+whitebeam had 79 branched leaves split 13/27/20/19 across twig 0..3, with consecutive y values
+changing every layer. No textures/atlas texels added; the test client was quit.
+
 ## Twig rotation variants (0.1.52)
 
 Each branched leaf blockstate now has four equal-weight `y` rotations (0/90/180/270) of the

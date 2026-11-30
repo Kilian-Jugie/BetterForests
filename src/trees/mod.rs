@@ -260,20 +260,33 @@ fn place_tree_plan(
         } else {
             14
         };
-        let leaf_block = if near_trunk && context.random().next_int_bound(100) < chance {
-            branched_leaves
-        } else {
-            leaves
-        };
+        let branched = near_trunk && context.random().next_int_bound(100) < chance;
+        let leaf_block = if branched { branched_leaves } else { leaves };
         let d_text = d.to_string();
-        let state = context.state_with(
-            leaf_block,
-            &[
-                ("distance", d_text.as_str()),
-                ("persistent", "true"),
-                ("waterlogged", "false"),
-            ],
-        );
+        // The explicit twig property makes adjacent altitudes differ; a position-hashed
+        // weighted model can pick the same variant for a whole vertical stack by chance.
+        let twig = (origin[1] + cell[1] + cell[0] * 3 + cell[2] * 5).rem_euclid(4);
+        let twig_text = twig.to_string();
+        let state = if branched {
+            context.state_with(
+                leaf_block,
+                &[
+                    ("distance", d_text.as_str()),
+                    ("persistent", "true"),
+                    ("waterlogged", "false"),
+                    ("twig", twig_text.as_str()),
+                ],
+            )
+        } else {
+            context.state_with(
+                leaf_block,
+                &[
+                    ("distance", d_text.as_str()),
+                    ("persistent", "true"),
+                    ("waterlogged", "false"),
+                ],
+            )
+        };
         if context.set_block(pos, state, known_shape) {
             placed = true;
         }
