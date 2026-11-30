@@ -73,6 +73,12 @@
     },
     "west": {
      "texture": "#branch"
+    },
+    "up": {
+     "texture": "#branch"
+    },
+    "down": {
+     "texture": "#branch"
     }
    }
   }

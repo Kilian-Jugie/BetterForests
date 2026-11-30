@@ -55,8 +55,7 @@ impl Hooks for Mod {
     fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
         // The whitebeam's blocks copy vanilla birch behaviour; the log model points at the birch
         // log textures and the leaves use the new whitebeam texture. The branched leaves are
-        // worldgen-only variants: no items, just leaf blocks with an untinted twig overlay.
-        // Declare every leaf's collision empty on the block declaration itself: the Part below
+        // pickable leaf blocks with an untinted twig overlay. Declare every leaf's collision empty on the block declaration itself: the Part below
         // also covers tagged leaves, but a code-declared block's client prediction needs the
         // empty shape in its own block table.
         let leaves = [
@@ -65,14 +64,20 @@ impl Hooks for Mod {
             "better_forests:branched_birch_leaves",
             "better_forests:branched_whitebeam_leaves",
         ];
-        for (id, template, item) in [
-            ("better_forests:whitebeam_log", "minecraft:birch_log", true),
-            ("better_forests:whitebeam_leaves", "minecraft:birch_leaves", true),
-            ("better_forests:branched_oak_leaves", "minecraft:oak_leaves", false),
-            ("better_forests:branched_birch_leaves", "minecraft:birch_leaves", false),
-            ("better_forests:branched_whitebeam_leaves", "minecraft:birch_leaves", false),
+        for (id, template) in [
+            ("better_forests:whitebeam_log", "minecraft:birch_log"),
+            ("better_forests:whitebeam_leaves", "minecraft:birch_leaves"),
+            ("better_forests:branched_oak_leaves", "minecraft:oak_leaves"),
+            (
+                "better_forests:branched_birch_leaves",
+                "minecraft:birch_leaves",
+            ),
+            (
+                "better_forests:branched_whitebeam_leaves",
+                "minecraft:birch_leaves",
+            ),
         ] {
-            let mut block = Block::new(id, template).with_item(item);
+            let mut block = Block::new(id, template);
             if leaves.contains(&id) {
                 block.collision_shapes = Some(BlockShapes {
                     properties: Vec::new(),

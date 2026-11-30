@@ -6,7 +6,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "minecraft:birch_leaves",
+     "name": "better_forests:branched_birch_leaves",
      "condition": {
       "type": "minecraft:any_of",
       "terms": [

@@ -6,7 +6,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "better_forests:whitebeam_leaves",
+     "name": "better_forests:branched_whitebeam_leaves",
      "condition": {
       "type": "minecraft:any_of",
       "terms": [

@@ -67,8 +67,9 @@ single-pixel twig fragments whose coordinates wrap at the edges, so it tiles acr
 leaf blocks. Palettes at the top are mixed between the matching log bark and the leaf green
 (birch leans leaf-green) to keep the twigs subtle. The block model draws a normal
 leaf cube with `tintindex: 0`, then a second cube inflated by 0.01 and showing the branch
-texture only on the four side faces, with no tintindex. Keep the overlay untinted and keep the
-leaf base tinted; otherwise the twigs turn green.
+texture on all six faces, with no tintindex. Keep the overlay untinted and keep the
+leaf base tinted; otherwise the twigs turn green. The branched blocks have items and item
+models, so give them the same leaf tint and check creative pick-block.
 
 The branched variants are chosen in `place_tree_plan`: only leaves within two blocks
 horizontally of a log, with 62% / 38% / 14% chances in the lower / middle / upper height bands.

@@ -1,5 +1,8 @@
 {
  "biome.better_forests.temperate_broadleaf_forest": "Temperate Broadleaf Forest",
  "block.better_forests.whitebeam_log": "Whitebeam Log",
- "block.better_forests.whitebeam_leaves": "Whitebeam Leaves"
+ "block.better_forests.whitebeam_leaves": "Whitebeam Leaves",
+ "block.better_forests.branched_oak_leaves": "Branched Oak Leaves",
+ "block.better_forests.branched_birch_leaves": "Branched Birch Leaves",
+ "block.better_forests.branched_whitebeam_leaves": "Branched Whitebeam Leaves"
 }

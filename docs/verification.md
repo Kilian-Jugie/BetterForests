@@ -21,6 +21,14 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Branched leaf items and full-face overlays (0.1.51)
+
+The twig overlay now covers the top and bottom faces too, not just the four sides. The three
+branched leaf blocks are no longer itemless: each has a block item and item model with the
+matching leaf tint, so creative middle-click/pick-block now gives the branched block (before,
+the worldgen-only declaration had no item to pick). Loot tables drop the branched block with
+shears or silk touch. The overlay colour/spread and placement are unchanged.
+
 ## Subtler twig overlays (0.1.50)
 
 The branch overlays are now sparse single-pixel fragments spread over the whole 16×16 tile;

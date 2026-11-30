@@ -6,7 +6,7 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "minecraft:oak_leaves",
+     "name": "better_forests:branched_oak_leaves",
      "condition": {
       "type": "minecraft:any_of",
       "terms": [
