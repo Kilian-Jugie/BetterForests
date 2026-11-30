@@ -80,7 +80,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`; the log uses its own light-
   brown bark/end-grain textures with short vertical relief and scattered green flecks, seamless
   along the trunk, and the leaves use the
-  pale whitebeam texture under a darker green tint (`VanillaTint::Constant(0xFF55743C)`); the block declaration
+  pale whitebeam texture under a darker green tint (`VanillaTint::Constant(0xFF4E6A37)`); the block declaration
   carries an empty collision shape **and** a direct `PassableLeaves` part (a code-declared
   block's client prediction did not follow the Part alone), so the leaves are walk-through like
   vanilla leaves. The block items, loot tables, mineable/log/leaves tags and names ship with

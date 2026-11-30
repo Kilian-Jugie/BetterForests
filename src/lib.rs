@@ -80,10 +80,10 @@ impl Hooks for Mod {
         _: &RegistrationContext,
         event: &mut RegisterBlockTintSourcesEvent<'_>,
     ) {
-        // The pale whitebeam leaf texture is tinted a darker green than birch (0x55743C), so the
+        // The pale whitebeam leaf texture is tinted a darker green than birch (0x4E6A37), so the
         // whitebeam reads dark while keeping its own silvery leaf pattern.
         event.sources.register(
-            vec![VanillaTint::Constant(0xFF55743C).into()],
+            vec![VanillaTint::Constant(0xFF4E6A37).into()],
             vec!["better_forests:whitebeam_leaves".into()],
         );
     }

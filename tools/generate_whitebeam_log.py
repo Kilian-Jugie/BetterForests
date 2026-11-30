@@ -28,11 +28,12 @@ SIZE = 16
 TAU = math.tau
 SEED = 9417
 
-# Warm light-brown bark. Keeping the palette here makes a future tweak a one-place change.
-BASE = (141, 104, 68)
-DARK = (108, 79, 49)
-LIGHT = (164, 128, 84)
-GREEN = (94, 112, 68)
+# Warm light-brown bark, a little darker than the first approved pass. Keeping the palette
+# here makes a future tweak a one-place change.
+BASE = (133, 98, 64)
+DARK = (101, 74, 46)
+LIGHT = (155, 120, 79)
+GREEN = (88, 105, 64)
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXTURE_DIR = ROOT / "assets" / "better_forests" / "textures" / "block"
@@ -114,24 +115,33 @@ def make_side() -> Image.Image:
 
 
 def make_top() -> Image.Image:
+    """Square end-grain rings, like vanilla oak, instead of circular rings."""
     rng = random.Random(SEED)
     image = Image.new("RGBA", (SIZE, SIZE))
-    cx = cy = 7.5
+
+    def varied(color: tuple[int, int, int], delta: int) -> tuple[int, int, int]:
+        return tuple(max(0, min(255, channel + delta)) for channel in color)  # type: ignore[return-value]
+
     for y in range(SIZE):
         for x in range(SIZE):
-            dx, dy = x - cx, y - cy
-            distance = math.hypot(dx, dy)
-            ring = 0.5 + 0.5 * math.sin(distance * 1.8 + 0.4)
-            mix = 0.40 + 0.32 * ring
-            red = DARK[0] * (1 - mix) + LIGHT[0] * mix
-            green = DARK[1] * (1 - mix) + LIGHT[1] * mix
-            blue = DARK[2] * (1 - mix) + LIGHT[2] * mix
-            if distance > 4.5 and rng.random() < 0.13:
-                amount = rng.uniform(0.12, 0.24)
-                red = red * (1 - amount) + GREEN[0] * amount
-                green = green * (1 - amount) + GREEN[1] * amount
-                blue = blue * (1 - amount) + GREEN[2] * amount
-            image.putpixel((x, y), (round(red), round(green), round(blue), 255))
+            # Chebyshev distance makes concentric squares. The outer one-pixel border is
+            # dark bark; the alternating rings inside are the end grain.
+            distance = max(abs(x - 7.5), abs(y - 7.5))
+            if distance > 6.5:
+                color = varied(DARK, rng.randint(-3, 3))
+            else:
+                level = int(distance)
+                color = varied(LIGHT if level % 2 == 0 else DARK, rng.randint(-4, 4))
+                if level >= 2 and rng.random() < 0.10:
+                    amount = rng.uniform(0.10, 0.20)
+                    color = tuple(
+                        round(channel * (1 - amount) + GREEN[i] * amount)
+                        for i, channel in enumerate(color)
+                    )
+            # A small dark centre square as the pith; keeps the square pattern symmetric.
+            if 7 <= x <= 8 and 7 <= y <= 8:
+                color = varied(DARK, rng.randint(-3, 3))
+            image.putpixel((x, y), (*color, 255))
     return image
 
 

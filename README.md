@@ -120,7 +120,7 @@ waists, two or three side tufts, a ragged 7-wide shoulder, and a ragged leaf cap
 that covers the stem tops; the lower trunk stays bare and the fork shows through the open
 underside. Its `whitebeam_log` and `whitebeam_leaves` are new blocks copying vanilla birch
 behaviour: the log has its own light-brown bark and end-grain textures — short vertical
-birch-like relief, scattered slightly greener flecks and soft rings, built to tile seamlessly
+birch-like relief, scattered slightly greener flecks and square end-grain rings, built to tile seamlessly
 along the trunk — while the leaves keep the dedicated 16×16 pale small-leaf texture under a
 darker whitebeam-green tint. The leaves also carry an empty collision shape and the
 passable part. Vanilla's under-tree litter is re-implemented in all

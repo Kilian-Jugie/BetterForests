@@ -21,6 +21,14 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Square end grain and a darker pass (0.1.47)
+
+The log top is now a square, oak-like end grain: concentric Chebyshev rings with a small dark
+2×2 pith, replacing the circular rings. The bark palette was darkened a little to `BASE`
+(133,98,64), `DARK` (101,74,46), `LIGHT` (155,120,79), `GREEN` (88,105,64), and the leaf
+tint from `0xFF55743C` to `0xFF4E6A37` (block and item). The side pattern, seamless tiling
+and 4×4 preview are otherwise unchanged.
+
 ## Warmer bark and texture workflow (0.1.46)
 
 The bark pattern is unchanged; the palette is slightly warmer/more brown (`BASE`
