@@ -75,8 +75,9 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `temperate_oak_variants`); the whitebeam has its own family (`whitebeam_unit_*` →
   `whitebeam_tree`).
 - **The whitebeam blocks are code declarations** in `src/lib.rs`: `better_forests:whitebeam_log`
-  and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`; the log uses its own dark
-  brown bark/end-grain textures with pale patches and a little green, and the leaves use the
+  and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`; the log uses its own light-
+  brown bark/end-grain textures with short vertical relief and scattered green flecks, seamless
+  along the trunk, and the leaves use the
   pale whitebeam texture under a darker green tint (`VanillaTint::Constant(0xFF55743C)`); the block declaration
   carries an empty collision shape **and** a direct `PassableLeaves` part (a code-declared
   block's client prediction did not follow the Part alone), so the leaves are walk-through like

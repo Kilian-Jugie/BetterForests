@@ -21,6 +21,15 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Seamless light-brown whitebeam bark (0.1.45)
+
+Reworked the log side: a light-brown base, 34 short and 12 longer one-pixel vertical strokes
+for relief, and small green flecks spread over a jittered 4×4 grid instead of one large patch.
+The base shades and stroke positions are periodic/wrapped, so the 16×16 side tiles without a
+seam vertically along the trunk (and horizontally around it). The top is light-brown end grain
+with soft rings and sparse green flecks. The 4×4 tiled preview was checked, then the column in
+game.
+
 ## Darker leaves and brown log textures (0.1.44)
 
 The leaf pattern is unchanged; the block and item tint darkens from `0x80A755` to
