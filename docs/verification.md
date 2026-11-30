@@ -21,6 +21,15 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Visible twig UV variants (0.1.54)
+
+The 0.1.53 `twig` property was correct, but the blockstate's whole-cube `y` rotations were
+visually invariant: the four side faces share the same overlay texture, so rotating the cube
+only swaps which identical face is visible. Replace them with four models whose overlay faces
+have UV rotation 0/90/180/270; the base leaf cube is unchanged. The four `twig` states now look
+different in game (checked side by side); vertical stacks still cycle, no textures/atlas texels
+were added, and the test client was quit.
+
 ## Altitude-aware twig variants (0.1.53)
 
 Replace the position-hashed weighted rotations with an explicit `twig` enum property (0..3,

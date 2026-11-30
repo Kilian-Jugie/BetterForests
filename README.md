@@ -151,8 +151,8 @@ leaves into a new variant (`branched_oak_leaves`, `branched_birch_leaves`,
 `branched_whitebeam_leaves`). The block keeps the normal leaf tint and adds an untinted,
 subtle twig overlay on all six faces, coloured between the log and the leaves. Each branched leaf has a
 `twig` property (0..3) set at worldgen from its position, and the blockstate maps those values
-to four `y` rotations of the twig model. Vertical stacks therefore cycle orientations instead
-of sharing one, with no extra textures. The variants are pickable items. Placement favours leaves within two blocks of a
+to four model variants whose twig-overlay UVs are rotated 0/90/180/270. Vertical stacks
+therefore cycle orientations instead of sharing one, with no extra textures. The variants are pickable items. Placement favours leaves within two blocks of a
 trunk/branch and the bottom two-thirds of the crown (62% / 38% / 14% by height band), so the
 little branches are frequent and visible without covering the upper crown.
 

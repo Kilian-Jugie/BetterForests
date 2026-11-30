@@ -84,9 +84,10 @@ colours are mixed between the matching log bark and the leaves' green, so they b
 leaf cube keeps its block tint. The blocks are in `#minecraft:leaves` and `mineable/hoe`; their
 item models reuse the branched block model with the matching leaf tint, and their loot tables
 drop the branched block with shears or silk touch. Each branched block has a `twig` enum state property (0..3, default 0); its blockstate maps
-`twig=N` to a `y` rotation of the same model. Worldgen fills the property from the leaf
-position, so vertical stacks cycle orientations. This adds four states per branched block but
-no textures or atlas texels.
+`twig=N` to a model whose twig-overlay UVs are rotated 0/90/180/270; the base leaf cube is
+unchanged. Worldgen fills the property from the leaf position, so vertical stacks cycle
+orientations. This adds four states and three extra models per branched block (the zero case
+uses the base model) but no textures or atlas texels.
 
 ### Mirrors
 

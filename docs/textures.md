@@ -72,12 +72,14 @@ leaf base tinted; otherwise the twigs turn green. The branched blocks have items
 models, so give them the same leaf tint and check creative pick-block.
 
 Each branched block has a `twig` enum property (0..3). Its blockstate maps `twig=0..3` to
-`y` rotations 0/90/180/270 of the same model. Worldgen sets the property from the leaf
-position, including Y, so vertical stacks get different orientations rather than sharing a
-position-hashed choice; this costs four block states per branched block but no textures or
-atlas texels. The leaf texture is non-directional, so rotating the whole cube is safe. For more
-shape variation later, pack several motifs into one sheet (or a shared grayscale sheet with a
-second tint layer) rather than adding one texture per variant.
+four models whose overlay faces have UV rotations 0/90/180/270. Do **not** vary this with a
+blockstate `y` rotation of the whole cube: all four side faces use the same overlay texture, so
+a y-rotated cube is visually invariant (the faces just swap). Rotating the overlay UVs is what
+changes the visible twig. Worldgen sets `twig` from the leaf position, including Y, so vertical
+stacks cycle orientations. This costs four states and three extra model files per branched
+block, but no textures or atlas texels. For more shape variation later, pack several motifs
+into one sheet (or a shared grayscale sheet with a second tint layer) rather than adding one
+texture per variant.
 
 The branched variants are chosen in `place_tree_plan`: only leaves within two blocks
 horizontally of a log, with 62% / 38% / 14% chances in the lower / middle / upper height bands.

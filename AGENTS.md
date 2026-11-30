@@ -91,8 +91,9 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   the chance is 62% in the lower third, 38% in the middle and 14% in the top. The block model
   draws the tinted leaf cube plus a slightly inflated, untinted branch overlay on all six
   faces. Each branched block has a `twig` enum property (0..3, default 0); worldgen sets it
-  from the leaf position and the blockstate maps it to four `y` rotations (0/90/180/270) of the
-  same model. Vertical stacks cycle orientations; no extra textures/atlas texels. The variants
+  from the leaf position and the blockstate maps it to four model variants whose twig-overlay
+  faces are UV-rotated 0/90/180/270 (the whole cube is not rotated; identical side textures
+  make cube y rotations invisible). Vertical stacks cycle orientations; no extra textures. The variants
   have items and item models, so creative pick-block works; the tag/part keeps them passable
   and the loot tables drop the branched block with shears/silk touch.
 - **Textures are generated, not hand-painted.** The whitebeam log side/top come from
