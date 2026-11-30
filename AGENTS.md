@@ -95,7 +95,8 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   faces are UV-rotated 0/90/180/270 (the whole cube is not rotated; identical side textures
   make cube y rotations invisible). Vertical stacks cycle orientations; no extra textures. The variants
   have items and item models, so creative pick-block works; the tag/part keeps them passable
-  and the loot tables drop the branched block with shears/silk touch.
+  and the loot tables drop the branched block with shears/silk touch, or 0–2 sticks on a
+  normal break.
 - **Textures are generated, not hand-painted.** The whitebeam log side/top come from
   `tools/generate_whitebeam_log.py`; the side must stay a seamless 16×16 tile with many small
   vertical strokes and no large recognisable patch. See [`docs/textures.md`](docs/textures.md)

@@ -21,6 +21,13 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Branched leaf stick drops (0.1.55)
+
+Add a second loot pool to all three branched leaves: when the break is not by shears or silk
+touch, drop a uniform **0–2 sticks** with explosion decay. Shears/silk touch still drops the
+branched leaf block. Six `/loot spawn … mine` calls dropped 2, 2, 1, 2, 0 and 2 sticks; the
+test client was quit.
+
 ## Visible twig UV variants (0.1.54)
 
 The 0.1.53 `twig` property was correct, but the blockstate's whole-cube `y` rotations were

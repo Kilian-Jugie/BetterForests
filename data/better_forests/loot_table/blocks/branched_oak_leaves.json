@@ -16,6 +16,38 @@
      }
     }
    ]
+  },
+  {
+   "condition": {
+    "type": "minecraft:inverted",
+    "term": {
+     "type": "minecraft:any_of",
+     "terms": [
+      "minecraft:tool/can_shear",
+      "minecraft:tool/can_silk_touch"
+     ]
+    }
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "modifier": [
+      {
+       "type": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 2
+       }
+      },
+      {
+       "type": "minecraft:explosion_decay"
+      }
+     ]
+    }
+   ],
+   "rolls": 1
   }
  ],
  "random_sequence": "better_forests:blocks/branched_oak_leaves"
