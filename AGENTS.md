@@ -30,11 +30,13 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
+| `tools/generate_whitebeam_log.py` | reproducible 16×16 whitebeam log side/top texture generator (Pillow) |
 | `data/better_forests/loot_table/blocks/` | whitebeam log/leaves drops |
-| `assets/better_forests/` | whitebeam blockstates/models/items, pale leaf and dark bark textures, names |
+| `assets/better_forests/` | whitebeam blockstates/models/items, pale leaf and light-brown bark textures, names |
 | `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
 | `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
 | `docs/data.md` | data-file family map and the two data rules |
+| `docs/textures.md` | texture design, seamless tiling and verification workflow |
 | `docs/verification.md` | measured results + the offscreen test recipe |
 
 ## Mental model
@@ -83,6 +85,10 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   block's client prediction did not follow the Part alone), so the leaves are walk-through like
   vanilla leaves. The block items, loot tables, mineable/log/leaves tags and names ship with
   them.
+- **Textures are generated, not hand-painted.** The whitebeam log side/top come from
+  `tools/generate_whitebeam_log.py`; the side must stay a seamless 16×16 tile with many small
+  vertical strokes and no large recognisable patch. See [`docs/textures.md`](docs/textures.md)
+  before editing a PNG by hand.
 - **Leaf bushes are a third feature type.** `better_forests:leaf_bush` places a connected
   cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground; the matrix decides
   how many attempts each biome gets.
@@ -108,6 +114,7 @@ cargo sunrise-mod check    # API fit against the pinned build; after every edit
 cargo test                 # config parser only, no game
 cargo sunrise-mod build    # packs target/sunrise-mod/better_forests.smod
 . env.sh; run --world W --creative
+python3 tools/generate_whitebeam_log.py --preview target/texture-previews
 ```
 
 The pinned build's game and prepared resources already exist in the workspace

@@ -21,6 +21,13 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Warmer bark and texture workflow (0.1.46)
+
+The bark pattern is unchanged; the palette is slightly warmer/more brown (`BASE`
+(141,104,68), `DARK` (108,79,49), `LIGHT` (164,128,84), `GREEN` (94,112,68)). The log
+textures now have a reproducible generator, `tools/generate_whitebeam_log.py`, and a workflow
+page, `docs/textures.md`. The 4×4 tiled preview was checked; the model paths are unchanged.
+
 ## Seamless light-brown whitebeam bark (0.1.45)
 
 Reworked the log side: a light-brown base, 34 short and 12 longer one-pixel vertical strokes

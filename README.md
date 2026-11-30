@@ -2,7 +2,8 @@
 
 > Working on the code? Start with [AGENTS.md](AGENTS.md) — it maps the modules and data files
 > in one page. Data families are in [docs/data.md](docs/data.md); measurements and the
-> offscreen test recipe are in [docs/verification.md](docs/verification.md).
+> offscreen test recipe are in [docs/verification.md](docs/verification.md); texture design and
+> the reproducible bark generator are in [docs/textures.md](docs/textures.md).
 
 A Sunrise **native mod** that makes the vegetation generating in forest biomes configurable, with
 global knobs and a per-biome, per-type tree/bush density matrix in one config file, read at
