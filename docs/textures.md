@@ -35,6 +35,8 @@ repository root.
 - **Light-brown base.** The palette lives in `BASE`, `DARK`, `LIGHT` and `GREEN` at the top of
   the script. The current values are `BASE (133,98,64)`, `DARK (101,74,46)`, `LIGHT (155,120,79)` and
   `GREEN (88,105,64)` — a slightly darker warm brown; tweak there rather than the pixels.
+  The end-grain rings use `RING_LIGHT (139,103,67)` and `RING_DARK (127,94,62)`, deliberately
+  close together for a subtle square pattern.
 - **Birch-like vertical relief.** Most strokes are 1–4 px tall, 1 px wide; a dozen longer
   5–8 px grooves add trunk relief. Vary dark/light tones and blend amounts; do not make a
   continuous dark band.

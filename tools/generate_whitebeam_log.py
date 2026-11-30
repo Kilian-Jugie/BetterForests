@@ -35,6 +35,10 @@ DARK = (101, 74, 46)
 LIGHT = (155, 120, 79)
 GREEN = (88, 105, 64)
 
+# End-grain rings sit close to the bark base so the square pattern stays subtle.
+RING_LIGHT = (139, 103, 67)
+RING_DARK = (127, 94, 62)
+
 ROOT = Path(__file__).resolve().parents[1]
 TEXTURE_DIR = ROOT / "assets" / "better_forests" / "textures" / "block"
 
@@ -131,7 +135,7 @@ def make_top() -> Image.Image:
                 color = varied(DARK, rng.randint(-3, 3))
             else:
                 level = int(distance)
-                color = varied(LIGHT if level % 2 == 0 else DARK, rng.randint(-4, 4))
+                color = varied(RING_LIGHT if level % 2 == 0 else RING_DARK, rng.randint(-3, 3))
                 if level >= 2 and rng.random() < 0.10:
                     amount = rng.uniform(0.10, 0.20)
                     color = tuple(
