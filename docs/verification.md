@@ -21,6 +21,14 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Subtler twig overlays (0.1.50)
+
+The branch overlays are now sparse single-pixel fragments spread over the whole 16×16 tile;
+coordinates wrap at the edges, so they tile with adjacent branched leaves. Colours are mixed
+between each log bark and its leaf green (birch leans further toward the leaves), and the
+brightness highlights are reduced. Placement/model/counts are unchanged; the 4×4 tiled
+previews for all three woods were checked.
+
 ## Branched leaf variants (0.1.49)
 
 All custom trees now place `branched_{oak,birch,whitebeam}_leaves` on inner leaves within

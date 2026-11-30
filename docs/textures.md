@@ -62,13 +62,16 @@ ever changed.
 ## Branched leaf overlays
 
 Run `tools/generate_branch_overlays.py` (add `--preview target/texture-previews`) to recreate
-`branched_{oak,birch,whitebeam}_branch.png`. The shared twig motif is 16×16 and transparent;
-the palettes at the top are derived from the matching log bark. The block model draws a normal
+`branched_{oak,birch,whitebeam}_branch.png`. The overlay is transparent 16×16 with sparse,
+single-pixel twig fragments whose coordinates wrap at the edges, so it tiles across adjacent
+leaf blocks. Palettes at the top are mixed between the matching log bark and the leaf green
+(birch leans leaf-green) to keep the twigs subtle. The block model draws a normal
 leaf cube with `tintindex: 0`, then a second cube inflated by 0.01 and showing the branch
 texture only on the four side faces, with no tintindex. Keep the overlay untinted and keep the
 leaf base tinted; otherwise the twigs turn green.
 
 The branched variants are chosen in `place_tree_plan`: only leaves within two blocks
 horizontally of a log, with 62% / 38% / 14% chances in the lower / middle / upper height bands.
-After changing the chance or motif, place a tree in game and check the lower-inner canopy is
-noticeably twiggier than the top.
+Use `--preview target/texture-previews` and inspect the `*_branch_tiled.png` files for edge
+continuity. After changing the chance or motif, place a tree in game and check the lower-inner
+canopy is twiggier than the top without the twigs reading as bare wood.
