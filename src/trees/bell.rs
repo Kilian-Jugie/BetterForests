@@ -20,7 +20,7 @@
 //! temperate oaks are `temperate_oak_variant_*` (the four wide-canopy forms, one block taller).
 use mod_api::{BlockKey, DatapackField, FeatureContext, FeatureError, FeatureType};
 
-use super::{crowded_by_trunks, place_litter, place_tree_plan};
+use super::{LogCell, crowded_by_trunks, place_litter, place_tree_plan};
 use crate::common::{field, int_field, on_dirt_ground};
 
 pub(super) struct BellCanopyOak {
@@ -59,16 +59,16 @@ impl FeatureType for BellCanopyOak {
         let top = height - 1;
         let layers = bell_height.min(top + 1).max(2);
         let lip_y = top - (layers - 1);
-        let mut logs: Vec<[i32; 3]> = (0..height).map(|dy| [0, dy, 0]).collect();
+        let mut logs: Vec<LogCell> = (0..height).map(|dy| LogCell::y([0, dy, 0])).collect();
         // Four arms two layers up keep the wide ring within six leaf steps of a log while
         // staying hidden above the closed layer over the mouth.
         if layers > 2 {
             let reach = mouth_radius.saturating_sub(3).max(1);
             for r in 1..=reach {
-                logs.push([r, lip_y + 2, 0]);
-                logs.push([-r, lip_y + 2, 0]);
-                logs.push([0, lip_y + 2, r]);
-                logs.push([0, lip_y + 2, -r]);
+                logs.push(LogCell::x([r, lip_y + 2, 0]));
+                logs.push(LogCell::x([-r, lip_y + 2, 0]));
+                logs.push(LogCell::z([0, lip_y + 2, r]));
+                logs.push(LogCell::z([0, lip_y + 2, -r]));
             }
         }
 

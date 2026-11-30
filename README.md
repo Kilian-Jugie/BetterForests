@@ -38,35 +38,40 @@ fallen_trunks = 5
 # Each attempt picks a random column and the type's ground/space check decides
 # whether it grows. The vanilla forest mix is roughly forest 8 oaks + 2 birches,
 # flower_forest 5 + 1, birch forests 10 birches. The mod's forest bushes are
-# 8 small + 4 big.
+# 8 small + 4 big; the temperate biome adds one whitebeam attempt (half its birch rate).
 
 [forest]
 oak_trees = 8
 birch_trees = 2
+whitebeam_trees = 0
 small_bushes = 8
 big_bushes = 4
 
 [flower_forest]
 oak_trees = 5
 birch_trees = 1
+whitebeam_trees = 0
 small_bushes = 0
 big_bushes = 0
 
 [birch_forest]
 oak_trees = 0
 birch_trees = 10
+whitebeam_trees = 0
 small_bushes = 0
 big_bushes = 0
 
 [old_growth_birch_forest]
 oak_trees = 0
 birch_trees = 10
+whitebeam_trees = 0
 small_bushes = 0
 big_bushes = 0
 
 [temperate_broadleaf_forest]
 oak_trees = 8
 birch_trees = 2
+whitebeam_trees = 1
 small_bushes = 8
 big_bushes = 4
 ```
@@ -76,7 +81,8 @@ file warns and uses the defaults. Worldgen data loads once per game run, before 
 opens, so changed values take effect the next time the game starts (and only in new worlds) —
 the same trade NeoForge's worldgen configs make. A global knob of 0 removes the vanilla placed
 feature instead of adding units (`tall_grass` excepted: vanilla places none in these biomes).
-The matrix sections are independent: a biome can have any mix of oaks, birches and bushes.
+The matrix sections are independent: a biome can have any mix of oaks, birches, whitebeams and
+bushes.
 
 ## How it works
 
@@ -105,11 +111,18 @@ of a flat bottom, and a sparse leaf skirt hugging the trunk below the widest lay
 `better_forests:columnar_birch` grows a very long straight birch trunk under a narrow, airy
 crown that starts three or four blocks above the ground and runs up the trunk: the lowest and
 highest two layers thin to a single ragged ring, the body keeps a two-block radius, and rim
-cells drop out by chance — a silver birch's column, never wide. Vanilla's under-tree litter is
-re-implemented in both types (the vanilla `place_on_ground` decorator belongs to
-`minecraft:tree`). Each type ships four height variants as configured features, differing only
-in their config JSON: the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the
-birches in `trunk_base`, `trunk_rand`, `crown_start`, `crown_radius`. Two pinned-build quirks
+cells drop out by chance — a silver birch's column, never wide. `better_forests:whitebeam` is
+the temperate biome's compact whitebeam: a 12-block crown whose leaves start 2–3 blocks up,
+around a trunk that forks at that height into two or three vertical stems. The crown is a
+7-wide ragged cylinder with a solid 5-wide shoulder and one top leaf; the lower trunk stays
+bare and the fork shows through the open underside. Its `whitebeam_log` and `whitebeam_leaves`
+are new blocks copying vanilla birch behaviour, with birch textures for now; the leaves carry
+the biome foliage tint and stay passable. Vanilla's under-tree litter is re-implemented in all
+types (the vanilla `place_on_ground` decorator belongs to `minecraft:tree`). The oaks and
+birches ship four height variants as configured features, differing only in their config JSON:
+the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the birches in `trunk_base`,
+`trunk_rand`, `crown_start`, `crown_radius`; the whitebeam ships one config (`top`,
+`crown_radius`, `split_base`/`split_rand`, `branches`/`branch_rand`). Two pinned-build quirks
 shaped the code: `block_in_tag` answers false for everything in the decoration context, so the
 ground check goes by block name over the dirt tag's members; and a blocked trunk log is
 skipped, not fatal — an early return would strip every later tree in the dense forest of its
@@ -161,19 +174,20 @@ far cells are what keep the rim ragged.
 **Leaf bushes**: `better_forests:leaf_bush` is a third feature type: a connected cluster of
 persistent oak leaves sitting on the ground — 2..3 leaves for a small bush (a pair or an L),
 5..6 for a big one (a 2×2 patch with one or two leaves above). The matrix gives every biome its
-own `small_bushes` / `big_bushes` attempts (defaults: forest 8 + 4, the other three biomes 0),
-at `MOTION_BLOCKING_NO_LEAVES` (leaf-proof, so they sit under the custom canopies); a bush may
-take the place of floor plants or leaf litter. Bushes place no logs; every leaf is passable
-like any other.
+own `small_bushes` / `big_bushes` attempts (defaults: forest 8 + 4, flower_forest and the birch
+forests 0, the temperate biome 8 + 4), at `MOTION_BLOCKING_NO_LEAVES` (leaf-proof, so they sit
+under the custom canopies); a bush may take the place of floor plants or leaf litter. Bushes
+place no logs; every leaf is passable like any other.
 
-The trees and bushes are a swap per biome: vanilla's tree feature goes out of each of the four
+The trees and bushes are a swap per biome: vanilla's tree feature goes out of each of the five
 matrix biomes (forest `trees_birch_and_oak_leaf_litter`, flower_forest `trees_flower_forest`,
-birch_forest `trees_birch`, old_growth_birch_forest `birch_tall`), and the configured oak,
-birch, small-bush and big-bush attempts go in — no vanilla tree stands beside a custom one.
-The default matrix reproduces the old mix (forest 8 oaks + 2 birches, flower_forest 5 + 1,
-birch forests 10 birches, forest 8 + 4 bushes). Dappled forest, dark forest and pale garden keep
-their own vanilla trees: the matrix does not cover those biomes (their grass and litter knobs
-still apply).
+birch_forest `trees_birch`, old_growth_birch_forest `birch_tall`, and the mod's temperate copy),
+and the configured oak, birch, whitebeam, small-bush and big-bush attempts go in — no vanilla
+tree stands beside a custom one. The default matrix reproduces the old mix (forest 8 oaks + 2
+birches, flower_forest 5 + 1, birch forests 10 birches, forest 8 + 4 bushes) and gives the
+temperate biome 8 oaks + 2 birches + 1 whitebeam + 8 + 4 bushes. Dappled forest, dark forest and
+pale garden keep their own vanilla trees: the matrix does not cover those biomes (their grass
+and litter knobs still apply).
 
 The units are data files because the mod API declares biome modifiers but not placed features, so
 the config chooses among the units the package ships, not arbitrary features. For the matrix the

@@ -7,13 +7,14 @@
 //! | [`config`] | the global knobs, the per-biome/type density matrix, the TOML reader and its tests |
 //! | [`worldgen`] | biome modifiers: global units, the power-of-two tree/bush units, the vanilla swaps |
 //! | [`region`] | the Temperate Broadleaf Forest biome region (areas, climate points, weight) |
-//! | [`trees`] | the custom tree feature types (wide-canopy oak, columnar birch, bell oak) and their shared plan → place pipeline |
+//! | [`trees`] | the custom tree feature types (wide-canopy oak, columnar birch, bell oak, whitebeam) and their shared plan → place pipeline |
 //! | [`bushes`] | the leaf-bush feature type (2–3- and 5–6-leaf clusters) |
 //! | [`common`] | shared feature-type helpers: config readers, schema int field, dirt-ground rule |
 //! | [`leaves`] | the `collision_shape` part that makes every leaf block passable |
 //!
 //! `register` below is the whole wiring: load config → register feature types → register the
-//! leaf part → declare biome modifiers → declare the biome region.
+//! leaf part → declare biome modifiers → declare the biome region. The `blocks` hook declares
+//! the whitebeam log/leaves and the client tint hook gives those leaves the foliage colour.
 //!
 //! Data lives under `data/better_forests/worldgen/`; `docs/data.md` maps
 //! it. `AGENTS.md` has the build/test/verify recipe and the build quirks that cost time
@@ -31,7 +32,10 @@ mod region;
 mod trees;
 mod worldgen;
 
-use mod_api::{Hooks, Registrar, RegistrationContext};
+use mod_api::{
+    Block, BlocksEvent, Hooks, RegisterBlockTintSourcesEvent, Registrar, RegistrationContext,
+    VanillaTint,
+};
 
 #[derive(Default)]
 struct Mod;
@@ -45,5 +49,31 @@ impl Hooks for Mod {
         leaves::register(r);
         worldgen::declare(r, &config);
         region::register(r);
+    }
+
+    fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
+        // The whitebeam's blocks copy vanilla birch behaviour for now; its models point at
+        // the birch textures. A leaf Part makes the leaves passable below.
+        for (id, template) in [
+            ("better_forests:whitebeam_log", "minecraft:birch_log"),
+            ("better_forests:whitebeam_leaves", "minecraft:birch_leaves"),
+        ] {
+            if let Err(error) = event.register(Block::new(id, template)) {
+                log::error!("better_forests: block {id} refused: {error:?}");
+            }
+        }
+    }
+
+    fn register_block_tint_sources(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        // The birch leaf texture is greyscale; give its copy the same biome foliage tint
+        // vanilla gives birch leaves.
+        event.sources.register(
+            vec![VanillaTint::Foliage.into()],
+            vec!["better_forests:whitebeam_leaves".into()],
+        );
     }
 }

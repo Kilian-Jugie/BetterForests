@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "better_forests:whitebeam_leaves",
+     "condition": {
+      "type": "minecraft:any_of",
+      "terms": [
+       "minecraft:tool/can_shear",
+       "minecraft:tool/can_silk_touch"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "random_sequence": "better_forests:blocks/whitebeam_leaves"
+}

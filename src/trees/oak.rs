@@ -8,8 +8,8 @@
 //! Data: `oak_variant_{short,medium,tall,giant}.json`, selected by `oak_height_variants.json`.
 use mod_api::{BlockKey, DatapackField, FeatureContext, FeatureError, FeatureType};
 
+use super::{LogCell, crowded_by_trunks, place_litter, place_tree_plan};
 use crate::common::{field, int_field, on_dirt_ground};
-use super::{crowded_by_trunks, place_litter, place_tree_plan};
 
 pub(super) struct WideCanopyOak {
     pub(super) log: BlockKey,
@@ -49,12 +49,12 @@ impl FeatureType for WideCanopyOak {
         // rim and a rounded underside, and the sparse skirt rings below.
         let height = trunk_base + context.random().next_int_bound(trunk_rand + 1);
         let top = height - 1;
-        let mut logs: Vec<[i32; 3]> = (0..height).map(|dy| [0, dy, 0]).collect();
+        let mut logs: Vec<LogCell> = (0..height).map(|dy| LogCell::y([0, dy, 0])).collect();
         for reach in 1..=3 {
-            logs.push([reach, height - 3, 0]); // the x arms
-            logs.push([-reach, height - 3, 0]);
-            logs.push([0, height - 4, reach]); // the z arms
-            logs.push([0, height - 4, -reach]);
+            logs.push(LogCell::x([reach, height - 3, 0])); // the x arms
+            logs.push(LogCell::x([-reach, height - 3, 0]));
+            logs.push(LogCell::z([0, height - 4, reach])); // the z arms
+            logs.push(LogCell::z([0, height - 4, -reach]));
         }
         let layers: [(i32, i32); 6] = [
             (1, radius.saturating_sub(2)), // the cap above the trunk
@@ -77,7 +77,9 @@ impl FeatureType for WideCanopyOak {
                         continue;
                     }
                     // Ragged rim: the disc's edge drops out by chance.
-                    if ragged && dist > r2.saturating_sub(1) && context.random().next_int_bound(3) == 0
+                    if ragged
+                        && dist > r2.saturating_sub(1)
+                        && context.random().next_int_bound(3) == 0
                     {
                         continue;
                     }

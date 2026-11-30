@@ -14,12 +14,12 @@
 //! chunk**, and its units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so the binary
 //! decomposition of any 0..=63 is exact. The five biomes are those whose vanilla trees the mod
 //! replaces plus the mod's own temperate biome: vanilla's feature goes out unconditionally,
-//! and the configured oak/birch/bush attempts of that biome go in. Dappled forest, dark forest
-//! and pale garden keep their vanilla trees. The game applies **every addition before every
-//! removal**, so declaration order does not matter; the bushes still run after the trees so
-//! they fill the floor the trees left free. `docs/data.md` maps the files; `AGENTS.md` lists
-//! the build's quirks.
-use crate::config::{BiomeDensity, Config, FALLEN_UNITS, BIOMES, UNITS};
+//! and the configured oak/birch/whitebeam/bush attempts of that biome go in. Dappled forest,
+//! dark forest and pale garden keep their vanilla trees. The game applies **every addition
+//! before every removal**, so declaration order does not matter; the bushes still run after
+//! the trees so they fill the floor the trees left free. `docs/data.md` maps the files;
+//! `AGENTS.md` lists the build's quirks.
+use crate::config::{BIOMES, BiomeDensity, Config, FALLEN_UNITS, UNITS};
 use mod_api::{BiomeModifier, BiomeModifierOperation, Registrar};
 
 /// The biomes vanilla gives `minecraft:patch_grass_forest` to, in tag-file order, plus the
@@ -142,7 +142,11 @@ fn tall_grass(r: &mut dyn Registrar, value: u32) {
 /// `leaf_litter`: units of `patch_leaf_litter`; 0 removes vanilla's patch instead.
 fn litter(r: &mut dyn Registrar, value: u32) {
     if value == 0 {
-        declare_one(r, "remove_vanilla_litter", remove(&[LITTER_PATCH], GRASS_BIOMES));
+        declare_one(
+            r,
+            "remove_vanilla_litter",
+            remove(&[LITTER_PATCH], GRASS_BIOMES),
+        );
         return;
     }
     for unit in 1..=value.saturating_sub(1).min(UNITS) {
@@ -154,9 +158,10 @@ fn litter(r: &mut dyn Registrar, value: u32) {
     }
 }
 
-/// The tree matrix: vanilla's tree feature goes out of each of the four biomes, and the
-/// configured oak/birch attempt counts go in per type (`oak_trees` uses the oak selector,
-/// `birch_trees` the birch selector). A value of 0 simply adds no units.
+/// The tree matrix: vanilla's tree feature goes out of each of the five biomes, and the
+/// configured oak/birch/whitebeam attempt counts go in per type (`oak_trees` uses the oak
+/// selector, `birch_trees` the birch selector, `whitebeam_trees` the whitebeam feature). A
+/// value of 0 simply adds no units.
 fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
     for ((key, id), vanilla) in BIOMES.iter().zip(VANILLA_TREES) {
         declare_one(r, &format!("remove_{key}_trees"), remove(&[vanilla], &[id]));
@@ -171,6 +176,7 @@ fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
         };
         units(r, key, id, oak, density.oak);
         units(r, key, id, "birch", density.birch);
+        units(r, key, id, "whitebeam", density.whitebeam);
     }
 }
 

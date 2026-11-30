@@ -1,6 +1,6 @@
-//! The three custom tree feature types and the shared plan → place pipeline.
+//! The four custom tree feature types and the shared plan → place pipeline.
 //!
-//! All three build a **plan** first — `logs` and `canopy`, as cells relative to the origin —
+//! All four build a **plan** first — `logs` and `canopy`, as cells relative to the origin —
 //! then place it in one pass. The separation exists so the leaf-graph distances are exact:
 //! vanilla sheds any leaf more than six steps from a log, so the plan's BFS drops those cells
 //! before placement (survivors are also written `persistent: true`, so the canopy stands as
@@ -9,35 +9,85 @@
 //! Shared rules, applied by all types before planning:
 //! - the block below the origin is dirt-tag ground (`DIRT_GROUND`, by block name: the pinned
 //!   build's `block_in_tag` reads false in the decoration context);
-//! - no other oak/birch trunk within three blocks horizontally at dy −3..=6 (the heightmap
-//!   anchor no longer spaces trees, so the types enforce their own spacing).
+//! - no other oak/birch/whitebeam trunk within three blocks horizontally at dy −3..=6 (the
+//!   heightmap anchor no longer spaces trees, so the types enforce their own spacing).
 //!
-//! Placement: logs first (air or the `minecraft:replaceable` tag, `axis` from the cell), then
+//! Placement: logs first (air or the `minecraft:replaceable` tag, each cell's own axis), then
 //! leaves (air only, `distance` from the BFS, `persistent: true`), then under-tree litter in
 //! the 3×3 ground columns. A blocked cell is skipped, never fatal: a dense forest's earlier
 //! canopy must not strip a later tree of the rest of its shape.
 //!
-//! `register` resolves the block/tag keys once and registers all three types. Their config
-//! schemas and shapes live in [`oak`], [`birch`] and [`bell`]; data variants live in
-//! `data/better_forests/worldgen/feature/`.
+//! `register` resolves the block/tag keys once and registers all four types. Their config
+//! schemas and shapes live in [`oak`], [`birch`], [`bell`] and [`whitebeam`]; data variants
+//! live in `data/better_forests/worldgen/feature/`.
 
 mod bell;
 mod birch;
 mod oak;
+mod whitebeam;
 
 use mod_api::{BlockKey, BlockUpdateFlags, FeatureContext, Registrar};
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use crate::common::DIRT_GROUND;
 
-/// Registers `better_forests:wide_canopy_oak`, `better_forests:columnar_birch` and
-/// `better_forests:bell_canopy_oak` with their schemas. All three share the litter block and
-/// the replaceable tag; the bell type grows vanilla oak blocks like the wide oak.
+/// One log cell of a tree plan. The axis is explicit so a vertical branch keeps its bark
+/// upright even when it is offset from the trunk.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct LogCell {
+    pub(super) pos: [i32; 3],
+    pub(super) axis: LogAxis,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) enum LogAxis {
+    X,
+    Y,
+    Z,
+}
+
+impl LogCell {
+    pub(super) fn x(pos: [i32; 3]) -> Self {
+        Self {
+            pos,
+            axis: LogAxis::X,
+        }
+    }
+    pub(super) fn y(pos: [i32; 3]) -> Self {
+        Self {
+            pos,
+            axis: LogAxis::Y,
+        }
+    }
+    pub(super) fn z(pos: [i32; 3]) -> Self {
+        Self {
+            pos,
+            axis: LogAxis::Z,
+        }
+    }
+}
+
+impl LogAxis {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::X => "x",
+            Self::Y => "y",
+            Self::Z => "z",
+        }
+    }
+}
+
+/// Registers `better_forests:wide_canopy_oak`, `better_forests:columnar_birch`,
+/// `better_forests:bell_canopy_oak` and `better_forests:whitebeam` with their schemas. All four
+/// share the litter block and the replaceable tag; the bell grows vanilla oak blocks, the
+/// whitebeam its own birch-textured log and leaves.
 pub(crate) fn register(r: &mut dyn Registrar) {
     let oak_log = r.block_key("minecraft:oak_log");
     let oak_leaves = r.block_key("minecraft:oak_leaves");
     let birch_log = r.block_key("minecraft:birch_log");
     let birch_leaves = r.block_key("minecraft:birch_leaves");
+    let whitebeam_log = r.block_key("better_forests:whitebeam_log");
+    let whitebeam_leaves = r.block_key("better_forests:whitebeam_leaves");
     let litter = r.block_key("minecraft:leaf_litter");
     let replaceable = r.tag_key("minecraft:replaceable");
     r.register_feature_type(
@@ -70,6 +120,16 @@ pub(crate) fn register(r: &mut dyn Registrar) {
             replaceable,
         },
     );
+    r.register_feature_type(
+        "whitebeam",
+        whitebeam::schema(),
+        whitebeam::Whitebeam {
+            log: whitebeam_log,
+            leaves: whitebeam_leaves,
+            litter,
+            replaceable,
+        },
+    );
 }
 
 /// The spacing rule: another tree's trunk within three blocks horizontally (at any of the
@@ -88,7 +148,9 @@ fn crowded_by_trunks(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool
                     .block(probe)
                     .and_then(|state| context.metadata().name(state.block()).ok())
                     .is_some_and(|name| {
-                        name == "minecraft:oak_log" || name == "minecraft:birch_log"
+                        name == "minecraft:oak_log"
+                            || name == "minecraft:birch_log"
+                            || name == "better_forests:whitebeam_log"
                     })
                 {
                     return true;
@@ -102,10 +164,10 @@ fn crowded_by_trunks(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool
 /// The decay pass: vanilla sheds any leaf more than six leaf-graph steps from a log (the graph
 /// runs through leaves only). The plan's distances are computed exactly, so a leaf that would
 /// shed is simply never placed; the rest are placed at their true distance and stand.
-fn leaf_distances(logs: &[[i32; 3]], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u8> {
+fn leaf_distances(logs: &[LogCell], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u8> {
     let members: HashSet<[i32; 3]> = canopy.iter().copied().collect();
-    let mut dist: HashMap<[i32; 3], u8> = logs.iter().map(|cell| (*cell, 0u8)).collect();
-    let mut queue: VecDeque<[i32; 3]> = logs.iter().copied().collect();
+    let mut dist: HashMap<[i32; 3], u8> = logs.iter().map(|log| (log.pos, 0u8)).collect();
+    let mut queue: VecDeque<[i32; 3]> = logs.iter().map(|log| log.pos).collect();
     while let Some(cell) = queue.pop_front() {
         let d = dist[&cell] + 1;
         let [dx, dy, dz] = cell;
@@ -132,26 +194,20 @@ fn leaf_distances(logs: &[[i32; 3]], canopy: &[[i32; 3]]) -> HashMap<[i32; 3], u
 fn place_tree_plan(
     context: &mut dyn FeatureContext,
     origin: [i32; 3],
-    log: BlockKey,
+    log_block: BlockKey,
     leaves: BlockKey,
     replaceable: mod_api::TagKey,
-    logs: &[[i32; 3]],
+    logs: &[LogCell],
     canopy: &[[i32; 3]],
 ) -> bool {
     let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
     let known_shape = flags | BlockUpdateFlags::KNOWN_SHAPE;
     let dist = leaf_distances(logs, canopy);
     let mut placed = false;
-    for &[dx, dy, dz] in logs {
+    for log in logs {
+        let [dx, dy, dz] = log.pos;
         let pos = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
-        let axis = if dz == 0 && dx == 0 {
-            "y"
-        } else if dz == 0 {
-            "x"
-        } else {
-            "z"
-        };
-        let state = context.state_with(log, &[("axis", axis)]);
+        let state = context.state_with(log_block, &[("axis", log.axis.as_str())]);
         let free = context
             .block(pos)
             .is_some_and(|block| context.is_air(block))

@@ -1,0 +1,9 @@
+{
+ "type": "better_forests:whitebeam",
+ "top": 12,
+ "crown_radius": 3,
+ "split_base": 2,
+ "split_rand": 1,
+ "branches": 2,
+ "branch_rand": 1
+}

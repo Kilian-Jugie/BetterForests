@@ -21,6 +21,27 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Whitebeam (0.1.40)
+
+The whitebeam's blocks are code declarations: `better_forests:whitebeam_log` and
+`whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`, and their models reference the
+birch textures. The leaves get `VanillaTint::Foliage`; `/give` accepts both block items. A
+survival fall through a 5×5 whitebeam-leaf platform from y=146 landed at y=53, so the leaves
+are walk-through like the other canopies.
+
+An isolated `place feature better_forests:whitebeam_tree 0 120 0` on a platform:
+
+- 31 logs: a 3-log bare lower trunk (y=120..122), the fork at y=123 with 3 stems rising
+  through y=124..131; body leaves y=123..130 at radius 3 (7 wide), a solid radius-2 shoulder at
+  y=131, and one top leaf at y=132 — **12 above the base**.
+- 206 leaves at distance 1..4 from a log; all persistent.
+
+In the seed-7 fresh world (default config): **810 whitebeam logs and 6 227 whitebeam leaves**,
+clustering into **39 trees** (50 log components; 21 are complete 12-block crowns), against
+**76 birch trunk runs in the same temperate biome**. Every whitebeam log sits in the temperate
+biome (the other matrix biomes default to 0); one whitebeam attempt per chunk against birch's
+two. So the tree is common but less frequent than birch.
+
 ## Tree replacement check (0.1.30)
 
 Fresh world, default config. Every leaf the mod places is `persistent=true`; vanilla tree

@@ -18,17 +18,20 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 
 | Path | Responsibility |
 |---|---|
-| `src/lib.rs` | crate map + `register` wiring: config → trees → leaves → modifiers |
+| `src/lib.rs` | crate map + wiring: config → trees → leaves → modifiers, block declarations and the leaf tint |
 | `src/config.rs` | global knobs + the per-biome/type density matrix, TOML reader, tests |
 | `src/worldgen.rs` | biome modifiers: global units, power-of-two tree/bush units, vanilla swaps |
 | `src/region.rs` | the Temperate Broadleaf Forest biome region (areas, climate points, weight) |
-| `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, decay BFS, litter) + type registration |
+| `src/trees/mod.rs` | shared plan → place pipeline (ground, spacing, explicit log axes, decay BFS, litter) + type registration |
 | `src/trees/oak.rs` | `wide_canopy_oak`: canopy plan + config schema |
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
 | `src/trees/bell.rs` | `bell_canopy_oak`: the round bell-shaped temperate oak, including the ragged three-step crown and the lip-level collar |
+| `src/trees/whitebeam.rs` | `whitebeam`: the low-split, 12-block whitebeam crown + config schema |
 | `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
+| `data/better_forests/loot_table/blocks/` | whitebeam log/leaves drops |
+| `assets/better_forests/` | whitebeam blockstates/models/items, birch-texture reuse, names |
 | `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
 | `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
 | `docs/data.md` | data-file family map and the two data rules |
@@ -43,11 +46,11 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   which vanilla does not place here).
 - **The tree/bush matrix** is per biome and type, in **attempts per chunk** (0..=63): the
   sections `[forest]`, `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]` and
-  `[temperate_broadleaf_forest]` each hold `oak_trees`, `birch_trees`, `small_bushes`,
-  `big_bushes`. The shipped units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so
-  `src/worldgen.rs` decomposes each value exactly with one modifier per set bit. Defaults:
-  forest 8 oaks + 2 birches + 8 small + 4 big bushes, flower_forest 5 + 1, birch forests 10
-  birches, no bushes, temperate 8 + 2 + 8 + 4.
+  `[temperate_broadleaf_forest]` each hold `oak_trees`, `birch_trees`, `whitebeam_trees`,
+  `small_bushes`, `big_bushes`. The shipped units are **powers of two** (`oak_unit_1` …
+  `oak_unit_32`), so `src/worldgen.rs` decomposes each value exactly with one modifier per set
+  bit. Defaults: forest 8 oaks + 2 birches + 8 small + 4 big bushes, flower_forest 5 + 1, birch
+  forests 10 birches, no bushes, temperate 8 + 2 + 1 whitebeam + 8 + 4.
 - **The mod's own biome is introduced by a biome region.** `src/region.rs` declares
   `better_forests:temperate_broadleaf_forest` in the Overworld: the game splits the world into
   ~512-block areas, vanilla's layout is one region of weight 10, and this region (weight 10)
@@ -57,18 +60,25 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `is_overworld` tags get it. Vanilla `minecraft:forest` itself is unchanged in vanilla areas
   — the id cannot be renamed in place.
 - The game applies **all additions before all removals**; declaration order does not matter.
-- **Tree swap:** vanilla's tree feature goes out of each of the four biomes (forest
+- **Tree swap:** vanilla's tree feature goes out of each of the five biomes (forest
   `trees_birch_and_oak_leaf_litter`, flower_forest `trees_flower_forest`, birch_forest
-  `trees_birch`, old_growth_birch_forest `birch_tall`); the custom oaks/birches go in by the
-  matrix. Dappled forest, dark forest and pale garden keep their vanilla trees.
-- **Trees are feature types, not data.** `wide_canopy_oak`, `columnar_birch` and
-  `bell_canopy_oak` implement `FeatureType::place`; the configured features only carry their
-  config fields. The shared pipeline builds a plan (`logs`, `canopy`), runs a BFS for leaf-decay
-  distance, then places logs → leaves (`persistent: true`) → litter. The BFS checks canopy
-  membership through a `HashSet` (the wide bells have >1 000 leaf cells). The temperate biome's
-  oak units use their own family (`temperate_oak_unit_*` → `temperate_oak_variants`: the four
-  forest variants one block taller, plus the 8% bell whose lip is supported by four branch logs
-  two layers up).
+  `trees_birch`, old_growth_birch_forest `birch_tall`, and the mod's temperate copy); the custom
+  oaks/birches/whitebeams go in by the matrix. Dappled forest, dark forest and pale garden keep
+  their vanilla trees.
+- **Trees are feature types, not data.** `wide_canopy_oak`, `columnar_birch`,
+  `bell_canopy_oak` and `whitebeam` implement `FeatureType::place`; the configured features
+  only carry their config fields. The shared pipeline builds a plan (`logs`, `canopy`), runs a
+  BFS for leaf-decay distance, then places logs → leaves (`persistent: true`) → litter. Logs
+  carry an explicit axis, so the whitebeam's vertical branch stems keep upright bark. The BFS
+  checks canopy membership through a `HashSet` (the wide bells have >1 000 leaf cells). The
+  temperate biome's oak units use their own family (`temperate_oak_unit_*` →
+  `temperate_oak_variants`); the whitebeam has its own family (`whitebeam_unit_*` →
+  `whitebeam_tree`).
+- **The whitebeam blocks are code declarations** in `src/lib.rs`: `better_forests:whitebeam_log`
+  and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`, and their models reuse the
+  birch textures. A `VanillaTint::Foliage` block tint greens the leaves; the `minecraft:leaves`
+  tag and a direct `PassableLeaves` part keep them walk-through. The block items, loot tables,
+  mineable/log/leaves tags and names ship with them.
 - **Leaf bushes are a third feature type.** `better_forests:leaf_bush` places a connected
   cluster of 2–3 (small) or 5–6 (big) persistent oak leaves on the ground; the matrix decides
   how many attempts each biome gets.

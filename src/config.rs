@@ -6,12 +6,13 @@
 //!
 //! The **matrix** configures the five biomes whose trees the mod owns (`[forest]`,
 //! `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]`,
-//! `[temperate_broadleaf_forest]`), each with four types: `oak_trees`, `birch_trees`,
-//! `small_bushes`, `big_bushes`. Values are **attempts per chunk** in 0..=[`MAX_ATTEMPTS`]:
-//! the game draws that many random columns in the chunk and each type's own ground/space
-//! check decides whether it grows. The default matrix reproduces vanilla's mix (`forest` 8
-//! oaks + 2 birches, birch forests 10 birches) plus the mod's forest bushes (8 small + 4 big)
-//! and the same mix in the new temperate biome. The four values are independent.
+//! `[temperate_broadleaf_forest]`), each with five types: `oak_trees`, `birch_trees`,
+//! `whitebeam_trees`, `small_bushes`, `big_bushes`. Values are **attempts per chunk** in
+//! 0..=[`MAX_ATTEMPTS`]: the game draws that many random columns in the chunk and each type's
+//! own ground/space check decides whether it grows. The default matrix reproduces vanilla's
+//! mix (`forest` 8 oaks + 2 birches, birch forests 10 birches) plus the mod's forest bushes
+//! (8 small + 4 big), the same mix in the new temperate biome, and one whitebeam attempt there
+//! (half the birch rate). The five values are independent.
 //!
 //! A missing file is written with [`default_config`]; a broken one warns and uses [`DEFAULTS`].
 //! Worldgen loads once per run, before any world opens: edits apply on the next start and
@@ -37,8 +38,14 @@ pub(crate) const BIOMES: [(&str, &str); 5] = [
     ("forest", "minecraft:forest"),
     ("flower_forest", "minecraft:flower_forest"),
     ("birch_forest", "minecraft:birch_forest"),
-    ("old_growth_birch_forest", "minecraft:old_growth_birch_forest"),
-    ("temperate_broadleaf_forest", "better_forests:temperate_broadleaf_forest"),
+    (
+        "old_growth_birch_forest",
+        "minecraft:old_growth_birch_forest",
+    ),
+    (
+        "temperate_broadleaf_forest",
+        "better_forests:temperate_broadleaf_forest",
+    ),
 ];
 
 /// Attempts per chunk per type for one biome (see [`BIOMES`] for the order).
@@ -46,18 +53,50 @@ pub(crate) const BIOMES: [(&str, &str); 5] = [
 pub(crate) struct BiomeDensity {
     pub(crate) oak: u32,
     pub(crate) birch: u32,
+    pub(crate) whitebeam: u32,
     pub(crate) small_bush: u32,
     pub(crate) big_bush: u32,
 }
 
-/// The default matrix: vanilla's forest mix, the mod's forest bushes, and birches only in the
-/// birch forests. The mod's temperate biome takes the forest mix.
+/// The default matrix: vanilla's forest mix, the mod's forest bushes, birches only in the
+/// birch forests, and one whitebeam attempt in the mod's temperate biome (half the birch
+/// rate there). The mod's temperate biome otherwise takes the forest mix.
 pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
-    BiomeDensity { oak: 8, birch: 2, small_bush: 8, big_bush: 4 },
-    BiomeDensity { oak: 5, birch: 1, small_bush: 0, big_bush: 0 },
-    BiomeDensity { oak: 0, birch: 10, small_bush: 0, big_bush: 0 },
-    BiomeDensity { oak: 0, birch: 10, small_bush: 0, big_bush: 0 },
-    BiomeDensity { oak: 8, birch: 2, small_bush: 8, big_bush: 4 },
+    BiomeDensity {
+        oak: 8,
+        birch: 2,
+        whitebeam: 0,
+        small_bush: 8,
+        big_bush: 4,
+    },
+    BiomeDensity {
+        oak: 5,
+        birch: 1,
+        whitebeam: 0,
+        small_bush: 0,
+        big_bush: 0,
+    },
+    BiomeDensity {
+        oak: 0,
+        birch: 10,
+        whitebeam: 0,
+        small_bush: 0,
+        big_bush: 0,
+    },
+    BiomeDensity {
+        oak: 0,
+        birch: 10,
+        whitebeam: 0,
+        small_bush: 0,
+        big_bush: 0,
+    },
+    BiomeDensity {
+        oak: 8,
+        birch: 2,
+        whitebeam: 1,
+        small_bush: 8,
+        big_bush: 4,
+    },
 ];
 
 pub(crate) const DEFAULTS: Config = Config {
@@ -131,18 +170,25 @@ fn read_config(cx: &RegistrationContext) -> Result<Config, String> {
     for (index, (key, _)) in BIOMES.iter().enumerate() {
         let density = &mut biomes[index];
         let read = |field: &str, current: u32| {
-            get(&format!("{key}.{field}")).unwrap_or(current).min(MAX_ATTEMPTS)
+            get(&format!("{key}.{field}"))
+                .unwrap_or(current)
+                .min(MAX_ATTEMPTS)
         };
         density.oak = read("oak_trees", density.oak);
         density.birch = read("birch_trees", density.birch);
+        density.whitebeam = read("whitebeam_trees", density.whitebeam);
         density.small_bush = read("small_bushes", density.small_bush);
         density.big_bush = read("big_bushes", density.big_bush);
     }
     Ok(Config {
         grass: get("grass").unwrap_or(DEFAULTS.grass).min(1 + UNITS),
         tall_grass: get("tall_grass").unwrap_or(DEFAULTS.tall_grass).min(UNITS),
-        leaf_litter: get("leaf_litter").unwrap_or(DEFAULTS.leaf_litter).min(1 + UNITS),
-        fallen_trunks: get("fallen_trunks").unwrap_or(DEFAULTS.fallen_trunks).min(FALLEN_UNITS),
+        leaf_litter: get("leaf_litter")
+            .unwrap_or(DEFAULTS.leaf_litter)
+            .min(1 + UNITS),
+        fallen_trunks: get("fallen_trunks")
+            .unwrap_or(DEFAULTS.fallen_trunks)
+            .min(FALLEN_UNITS),
         biomes,
     })
 }
@@ -171,7 +217,8 @@ fn default_config() -> String {
          # Per biome and type: attempts per chunk (0..=63; 0 turns the type off). Each attempt\n\
          # picks a random column and the type's ground/space check decides whether it grows.\n\
          # The vanilla forest mix is roughly forest 8 oaks + 2 birches, flower_forest 5 + 1,\n\
-         # birch forests 10 birches. The mod's forest bushes are 8 small + 4 big.\n",
+         # birch forests 10 birches. The mod's forest bushes are 8 small + 4 big; the temperate\n\
+         # biome adds one whitebeam attempt (half its birch rate).\n",
         DEFAULTS.grass,
         1 + UNITS,
         DEFAULTS.grass,
@@ -186,9 +233,10 @@ fn default_config() -> String {
             "\n[{key}]\n\
              oak_trees = {}\n\
              birch_trees = {}\n\
+             whitebeam_trees = {}\n\
              small_bushes = {}\n\
              big_bushes = {}\n",
-            density.oak, density.birch, density.small_bush, density.big_bush
+            density.oak, density.birch, density.whitebeam, density.small_bush, density.big_bush
         ));
     }
     text
@@ -249,14 +297,24 @@ mod tests {
         for ((key, _), density) in BIOMES.iter().zip(BIOME_DEFAULTS) {
             assert_eq!(get(&format!("{key}.oak_trees")), Some(density.oak));
             assert_eq!(get(&format!("{key}.birch_trees")), Some(density.birch));
-            assert_eq!(get(&format!("{key}.small_bushes")), Some(density.small_bush));
+            assert_eq!(
+                get(&format!("{key}.whitebeam_trees")),
+                Some(density.whitebeam)
+            );
+            assert_eq!(
+                get(&format!("{key}.small_bushes")),
+                Some(density.small_bush)
+            );
             assert_eq!(get(&format!("{key}.big_bushes")), Some(density.big_bush));
         }
     }
 
     #[test]
     fn prefixes_keys_with_their_section() {
-        let values = parse_values("[forest]\noak_trees = 3\nbirch_trees=4\n\n[birch_forest]\nbirch_trees = 12\n").unwrap();
+        let values = parse_values(
+            "[forest]\noak_trees = 3\nbirch_trees=4\n\n[birch_forest]\nbirch_trees = 12\n",
+        )
+        .unwrap();
         assert!(values.contains(&("forest.oak_trees".into(), 3)));
         assert!(values.contains(&("forest.birch_trees".into(), 4)));
         assert!(values.contains(&("birch_forest.birch_trees".into(), 12)));
@@ -264,9 +322,18 @@ mod tests {
 
     #[test]
     fn reads_comments_and_whitespace() {
-        assert_eq!(parse_values("# c\ntall_grass = 3\n"), Ok(vec![("tall_grass".into(), 3)]));
-        assert_eq!(parse_values("  grass=2  # inline\n"), Ok(vec![("grass".into(), 2)]));
-        assert_eq!(parse_values("[forest]\n  oak_trees = 0  # none\n"), Ok(vec![("forest.oak_trees".into(), 0)]));
+        assert_eq!(
+            parse_values("# c\ntall_grass = 3\n"),
+            Ok(vec![("tall_grass".into(), 3)])
+        );
+        assert_eq!(
+            parse_values("  grass=2  # inline\n"),
+            Ok(vec![("grass".into(), 2)])
+        );
+        assert_eq!(
+            parse_values("[forest]\n  oak_trees = 0  # none\n"),
+            Ok(vec![("forest.oak_trees".into(), 0)])
+        );
     }
 
     #[test]

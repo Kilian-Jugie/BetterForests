@@ -10,8 +10,8 @@
 //! `birch_height_variants.json`; the birch forests place that selector directly.
 use mod_api::{BlockKey, DatapackField, FeatureContext, FeatureError, FeatureType};
 
+use super::{LogCell, crowded_by_trunks, place_litter, place_tree_plan};
 use crate::common::{field, int_field, on_dirt_ground};
-use super::{crowded_by_trunks, place_litter, place_tree_plan};
 
 pub(super) struct ColumnarBirch {
     pub(super) log: BlockKey,
@@ -50,7 +50,7 @@ impl FeatureType for ColumnarBirch {
         // cells drop out by chance — airy like a silver birch, never wide.
         let height = trunk_base + context.random().next_int_bound(trunk_rand + 1);
         let top = height - 1;
-        let logs: Vec<[i32; 3]> = (0..height).map(|dy| [0, dy, 0]).collect();
+        let logs: Vec<LogCell> = (0..height).map(|dy| LogCell::y([0, dy, 0])).collect();
         let mut canopy: Vec<[i32; 3]> = Vec::new();
         for dy in crown_start.min(top)..=top {
             let from_top = top - dy;
