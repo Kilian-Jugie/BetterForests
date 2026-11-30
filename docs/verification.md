@@ -21,6 +21,18 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Whitebeam top cap and dedicated leaf texture (0.1.43)
+
+The top now has a ragged 5-wide leaf disc at `top`, with a leaf forced over every branch-stem
+top. The isolated tree's top layer holds 12 leaves over the three stem logs at y=11, so the
+stem tops are covered from above; the highest leaf is still at 12.
+
+The leaves use a new 16×16 texture, `assets/better_forests/textures/block/whitebeam_leaves.png`:
+a different scatter of small separated leaves in pale shades (mostly 222–255, with a few
+184–202 shadows; birch's are 112–183). It still uses the fixed birch-green tint
+(`0xFF80A755`), so the in-game leaves read noticeably lighter/whiter than birch rather than
+taking the biome foliage colour. Isolated tree: 377 leaves / 33 logs, leaf distances 1..5.
+
 ## Whitebeam width, frequency and birch tint (0.1.42)
 
 The crown body is now radius 4 (**9 wide** at the axes; the base and shoulder are 7 wide, side

@@ -70,6 +70,7 @@ impl FeatureType for Whitebeam {
         // stem rises vertically inside the crown. Some arms reach two blocks out and some
         // forks are therefore wider, so the split is not a perfect Y.
         let mut logs: Vec<LogCell> = (0..=split_y).map(|dy| LogCell::y([0, dy, 0])).collect();
+        let mut stem_tops: Vec<(i32, i32)> = Vec::new();
         for &(dx, dz) in &directions[..branch_count] {
             let reach = if radius >= 2 && context.random().next_int_bound(3) == 0 {
                 2
@@ -88,6 +89,7 @@ impl FeatureType for Whitebeam {
             for dy in (split_y + 1)..top {
                 logs.push(LogCell::y([sx, dy, sz]));
             }
+            stem_tops.push((sx, sz));
         }
 
         // A compact but irregular domed cylinder: a narrower ragged ring at the fork, body
@@ -170,16 +172,24 @@ impl FeatureType for Whitebeam {
             }
         }
 
-        // A single top leaf looks stamped on; one or two neighbours make the tip irregular
-        // while the highest leaf stays at `top`.
-        let mut tip = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-        for i in (1..tip.len()).rev() {
-            let j = context.random().next_int_bound((i + 1) as i32) as usize;
-            tip.swap(i, j);
+        // Cap the top with a ragged leaf disc so the branch-stem tops are covered from above,
+        // and force a leaf over every stem top even where the ragged rim would drop one.
+        let cap_radius = (radius - 2).max(1);
+        let cap_r2 = cap_radius * cap_radius;
+        for dx in -cap_radius..=cap_radius {
+            for dz in -cap_radius..=cap_radius {
+                let dist = dx * dx + dz * dz;
+                if dist > cap_r2 {
+                    continue;
+                }
+                if dist > 0 && dist > cap_r2 - 1 && context.random().next_int_bound(4) == 0 {
+                    continue;
+                }
+                canopy.push([dx, top, dz]);
+            }
         }
-        let extra = context.random().next_int_bound(3) as usize;
-        for &(dx, dz) in &tip[..extra] {
-            canopy.push([dx, top, dz]);
+        for (sx, sz) in stem_tops {
+            canopy.push([sx, top, sz]);
         }
 
         let placed = place_tree_plan(

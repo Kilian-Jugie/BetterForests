@@ -53,8 +53,8 @@ impl Hooks for Mod {
     }
 
     fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
-        // The whitebeam's blocks copy vanilla birch behaviour for now; its models point at
-        // the birch textures. Declare the leaves' collision empty on the block declaration
+        // The whitebeam's blocks copy vanilla birch behaviour; the log model points at the birch
+        // log textures and the leaves use the new whitebeam texture. Declare the leaves' collision empty on the block declaration
         // itself: the Part below also covers tagged leaves, but a code-declared block's
         // client prediction needs the empty shape in its own block table.
         for (id, template) in [

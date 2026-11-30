@@ -31,7 +31,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
 | `data/better_forests/loot_table/blocks/` | whitebeam log/leaves drops |
-| `assets/better_forests/` | whitebeam blockstates/models/items, birch-texture reuse, names |
+| `assets/better_forests/` | whitebeam blockstates/models/items, the pale 16×16 leaf texture, names |
 | `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
 | `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
 | `docs/data.md` | data-file family map and the two data rules |
@@ -75,8 +75,9 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `temperate_oak_variants`); the whitebeam has its own family (`whitebeam_unit_*` →
   `whitebeam_tree`).
 - **The whitebeam blocks are code declarations** in `src/lib.rs`: `better_forests:whitebeam_log`
-  and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`, and their models reuse the
-  birch textures. A `VanillaTint::Constant(0xFF80A755)` block tint matches vanilla birch leaves; the block declaration
+  and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`; the log model reuses the
+  birch log textures and the leaves use the new pale whitebeam texture. A
+  `VanillaTint::Constant(0xFF80A755)` block tint matches vanilla birch leaves; the block declaration
   carries an empty collision shape **and** a direct `PassableLeaves` part (a code-declared
   block's client prediction did not follow the Part alone), so the leaves are walk-through like
   vanilla leaves. The block items, loot tables, mineable/log/leaves tags and names ship with
