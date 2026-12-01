@@ -1,0 +1,8 @@
+{
+ "type": "better_forests:beech",
+ "trunk_base": 13,
+ "trunk_rand": 4,
+ "crown_start": 6,
+ "crown_start_rand": 2,
+ "crown_radius": 5
+}

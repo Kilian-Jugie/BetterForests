@@ -27,13 +27,14 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
 | `src/trees/birch.rs` | `columnar_birch`: crown plan + config schema |
 | `src/trees/bell.rs` | `bell_canopy_oak`: the round bell-shaped temperate oak, including the ragged three-step crown and the lip-level collar |
 | `src/trees/whitebeam.rs` | `whitebeam`: the low-split, 12-block whitebeam crown, with waists and side tufts + config schema |
+| `src/trees/beech.rs` | `beech`: tall trunk, round-headed wide crown + config schema |
 | `src/bushes.rs` | `leaf_bush`: 2–3- and 5–6-leaf ground clusters + config schema |
 | `src/common.rs` | shared feature helpers: config ints, schema field, dirt-ground rule |
 | `src/leaves.rs` | the passable-leaves part (tag + direct attachments) |
 | `tools/generate_whitebeam_log.py` | reproducible 16×16 whitebeam log side/top texture generator (Pillow) |
-| `tools/generate_branch_overlays.py` | oak/birch/whitebeam twig overlays for branched leaves |
-| `data/better_forests/loot_table/blocks/` | whitebeam log/leaves and branched-leaf drops |
-| `assets/better_forests/` | whitebeam/branched blockstates/models, pale leaf, bark and twig textures, names |
+| `tools/generate_branch_overlays.py` | oak/birch/whitebeam/beech twig overlays for branched leaves |
+| `data/better_forests/loot_table/blocks/` | whitebeam/beech and branched-leaf drops |
+| `assets/better_forests/` | whitebeam/beech/branched blockstates/models, leaf, bark and twig textures, names |
 | `data/better_forests/worldgen/feature/` | configured features: custom types, selectors, composites |
 | `data/better_forests/worldgen/placed_feature/` | placed wrappers: unit families + required mirrors |
 | `docs/data.md` | data-file family map and the two data rules |
@@ -53,7 +54,7 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   `small_bushes`, `big_bushes`. The shipped units are **powers of two** (`oak_unit_1` …
   `oak_unit_32`), so `src/worldgen.rs` decomposes each value exactly with one modifier per set
   bit. Defaults: forest 8 oaks + 2 birches + 8 small + 4 big bushes, flower_forest 5 + 1, birch
-  forests 10 birches, no bushes, temperate 8 + 2 + 2 whitebeam + 8 + 4.
+  forests 10 birches, no bushes, temperate 8 + 2 + 2 whitebeam + 8 beech + 8 + 4.
 - **The mod's own biome is introduced by a biome region.** `src/region.rs` declares
   `better_forests:temperate_broadleaf_forest` in the Overworld: the game splits the world into
   ~512-block areas, vanilla's layout is one region of weight 10, and this region (weight 10)
@@ -69,14 +70,14 @@ A native Sunrise mod (Rust; the game build is pinned in `sunrise-mod.toml`, curr
   oaks/birches/whitebeams go in by the matrix. Dappled forest, dark forest and pale garden keep
   their vanilla trees.
 - **Trees are feature types, not data.** `wide_canopy_oak`, `columnar_birch`,
-  `bell_canopy_oak` and `whitebeam` implement `FeatureType::place`; the configured features
+  `bell_canopy_oak`, `whitebeam` and `beech` implement `FeatureType::place`; the configured features
   only carry their config fields. The shared pipeline builds a plan (`logs`, `canopy`), runs a
   BFS for leaf-decay distance, then places logs → leaves (`persistent: true`) → litter. Logs
   carry an explicit axis, so the whitebeam's vertical branch stems keep upright bark. The BFS
   checks canopy membership through a `HashSet` (the wide bells have >1 000 leaf cells). The
   temperate biome's oak units use their own family (`temperate_oak_unit_*` →
   `temperate_oak_variants`); the whitebeam has its own family (`whitebeam_unit_*` →
-  `whitebeam_tree`).
+  `whitebeam_tree`); the beech has `beech_unit_*` → `beech_tree`.
 - **The whitebeam blocks are code declarations** in `src/lib.rs`: `better_forests:whitebeam_log`
   and `whitebeam_leaves` copy `minecraft:birch_log`/`birch_leaves`; the log uses its own light-
   brown bark/end-grain textures with short vertical relief and scattered green flecks, seamless

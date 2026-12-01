@@ -62,7 +62,7 @@ ever changed.
 ## Branched leaf overlays
 
 Run `tools/generate_branch_overlays.py` (add `--preview target/texture-previews`) to recreate
-`branched_{oak,birch,whitebeam}_branch.png`. The overlay is transparent 16×16 with sparse,
+`branched_{oak,birch,whitebeam,beech}_branch.png`. The overlay is transparent 16×16 with sparse,
 single-pixel twig fragments whose coordinates wrap at the edges, so it tiles across adjacent
 leaf blocks. Palettes at the top are mixed between the matching log bark and the leaf green
 (birch leans leaf-green) to keep the twigs subtle. The block model draws a normal

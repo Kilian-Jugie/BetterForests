@@ -6,13 +6,13 @@
 //!
 //! The **matrix** configures the five biomes whose trees the mod owns (`[forest]`,
 //! `[flower_forest]`, `[birch_forest]`, `[old_growth_birch_forest]`,
-//! `[temperate_broadleaf_forest]`), each with five types: `oak_trees`, `birch_trees`,
-//! `whitebeam_trees`, `small_bushes`, `big_bushes`. Values are **attempts per chunk** in
+//! `[temperate_broadleaf_forest]`), each with six types: `oak_trees`, `birch_trees`,
+//! `whitebeam_trees`, `beech_trees`, `small_bushes`, `big_bushes`. Values are **attempts per chunk** in
 //! 0..=[`MAX_ATTEMPTS`]: the game draws that many random columns in the chunk and each type's
 //! own ground/space check decides whether it grows. The default matrix reproduces vanilla's
 //! mix (`forest` 8 oaks + 2 birches, birch forests 10 birches) plus the mod's forest bushes
-//! (8 small + 4 big), the same mix in the new temperate biome, plus two whitebeam attempts there.
-//! The five values are independent.
+//! (8 small + 4 big), the same mix in the new temperate biome, plus two whitebeam and eight
+//! beech attempts there. The six values are independent.
 //!
 //! A missing file is written with [`default_config`]; a broken one warns and uses [`DEFAULTS`].
 //! Worldgen loads once per run, before any world opens: edits apply on the next start and
@@ -54,18 +54,20 @@ pub(crate) struct BiomeDensity {
     pub(crate) oak: u32,
     pub(crate) birch: u32,
     pub(crate) whitebeam: u32,
+    pub(crate) beech: u32,
     pub(crate) small_bush: u32,
     pub(crate) big_bush: u32,
 }
 
 /// The default matrix: vanilla's forest mix, the mod's forest bushes, birches only in the
-/// birch forests, and two whitebeam attempts in the mod's temperate biome. The mod's
-/// temperate biome otherwise takes the forest mix.
+/// birch forests, and two whitebeam + eight beech attempts in the mod's temperate biome. The
+/// mod's temperate biome otherwise takes the forest mix.
 pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
     BiomeDensity {
         oak: 8,
         birch: 2,
         whitebeam: 0,
+        beech: 0,
         small_bush: 8,
         big_bush: 4,
     },
@@ -73,6 +75,7 @@ pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
         oak: 5,
         birch: 1,
         whitebeam: 0,
+        beech: 0,
         small_bush: 0,
         big_bush: 0,
     },
@@ -80,6 +83,7 @@ pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
         oak: 0,
         birch: 10,
         whitebeam: 0,
+        beech: 0,
         small_bush: 0,
         big_bush: 0,
     },
@@ -87,6 +91,7 @@ pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
         oak: 0,
         birch: 10,
         whitebeam: 0,
+        beech: 0,
         small_bush: 0,
         big_bush: 0,
     },
@@ -94,6 +99,7 @@ pub(crate) const BIOME_DEFAULTS: [BiomeDensity; 5] = [
         oak: 8,
         birch: 2,
         whitebeam: 2,
+        beech: 8,
         small_bush: 8,
         big_bush: 4,
     },
@@ -177,6 +183,7 @@ fn read_config(cx: &RegistrationContext) -> Result<Config, String> {
         density.oak = read("oak_trees", density.oak);
         density.birch = read("birch_trees", density.birch);
         density.whitebeam = read("whitebeam_trees", density.whitebeam);
+        density.beech = read("beech_trees", density.beech);
         density.small_bush = read("small_bushes", density.small_bush);
         density.big_bush = read("big_bushes", density.big_bush);
     }
@@ -218,7 +225,7 @@ fn default_config() -> String {
          # picks a random column and the type's ground/space check decides whether it grows.\n\
          # The vanilla forest mix is roughly forest 8 oaks + 2 birches, flower_forest 5 + 1,\n\
          # birch forests 10 birches. The mod's forest bushes are 8 small + 4 big; the temperate\n\
-         # biome adds two whitebeam attempts.\n",
+         # biome adds two whitebeam and eight beech attempts.\n",
         DEFAULTS.grass,
         1 + UNITS,
         DEFAULTS.grass,
@@ -234,9 +241,15 @@ fn default_config() -> String {
              oak_trees = {}\n\
              birch_trees = {}\n\
              whitebeam_trees = {}\n\
+             beech_trees = {}\n\
              small_bushes = {}\n\
              big_bushes = {}\n",
-            density.oak, density.birch, density.whitebeam, density.small_bush, density.big_bush
+            density.oak,
+            density.birch,
+            density.whitebeam,
+            density.beech,
+            density.small_bush,
+            density.big_bush
         ));
     }
     text
@@ -301,6 +314,7 @@ mod tests {
                 get(&format!("{key}.whitebeam_trees")),
                 Some(density.whitebeam)
             );
+            assert_eq!(get(&format!("{key}.beech_trees")), Some(density.beech));
             assert_eq!(
                 get(&format!("{key}.small_bushes")),
                 Some(density.small_bush)

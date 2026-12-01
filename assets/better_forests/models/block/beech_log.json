@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "better_forests:block/beech_log_top",
+  "side": "better_forests:block/beech_log"
+ }
+}

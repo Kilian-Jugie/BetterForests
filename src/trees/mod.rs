@@ -1,4 +1,4 @@
-//! The four custom tree feature types and the shared plan → place pipeline.
+//! The five custom tree feature types and the shared plan → place pipeline.
 //!
 //! All four build a **plan** first — `logs` and `canopy`, as cells relative to the origin —
 //! then place it in one pass. The separation exists so the leaf-graph distances are exact:
@@ -17,10 +17,11 @@
 //! the 3×3 ground columns. A blocked cell is skipped, never fatal: a dense forest's earlier
 //! canopy must not strip a later tree of the rest of its shape.
 //!
-//! `register` resolves the block/tag keys once and registers all four types. Their config
-//! schemas and shapes live in [`oak`], [`birch`], [`bell`] and [`whitebeam`]; data variants
+//! `register` resolves the block/tag keys once and registers all five types. Their config
+//! schemas and shapes live in [`oak`], [`birch`], [`bell`], [`whitebeam`] and [`beech`]; data variants
 //! live in `data/better_forests/worldgen/feature/`.
 
+mod beech;
 mod bell;
 mod birch;
 mod oak;
@@ -88,9 +89,12 @@ pub(crate) fn register(r: &mut dyn Registrar) {
     let birch_leaves = r.block_key("minecraft:birch_leaves");
     let whitebeam_log = r.block_key("better_forests:whitebeam_log");
     let whitebeam_leaves = r.block_key("better_forests:whitebeam_leaves");
+    let beech_log = r.block_key("better_forests:beech_log");
+    let beech_leaves = r.block_key("better_forests:beech_leaves");
     let branched_oak = r.block_key("better_forests:branched_oak_leaves");
     let branched_birch = r.block_key("better_forests:branched_birch_leaves");
     let branched_whitebeam = r.block_key("better_forests:branched_whitebeam_leaves");
+    let branched_beech = r.block_key("better_forests:branched_beech_leaves");
     let litter = r.block_key("minecraft:leaf_litter");
     let replaceable = r.tag_key("minecraft:replaceable");
     r.register_feature_type(
@@ -137,6 +141,17 @@ pub(crate) fn register(r: &mut dyn Registrar) {
             replaceable,
         },
     );
+    r.register_feature_type(
+        "beech",
+        beech::schema(),
+        beech::Beech {
+            log: beech_log,
+            leaves: beech_leaves,
+            branched_leaves: branched_beech,
+            litter,
+            replaceable,
+        },
+    );
 }
 
 /// The spacing rule: another tree's trunk within three blocks horizontally (at any of the
@@ -158,6 +173,7 @@ fn crowded_by_trunks(context: &mut dyn FeatureContext, origin: [i32; 3]) -> bool
                         name == "minecraft:oak_log"
                             || name == "minecraft:birch_log"
                             || name == "better_forests:whitebeam_log"
+                            || name == "better_forests:beech_log"
                     })
                 {
                     return true;

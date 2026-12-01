@@ -159,9 +159,9 @@ fn litter(r: &mut dyn Registrar, value: u32) {
 }
 
 /// The tree matrix: vanilla's tree feature goes out of each of the five biomes, and the
-/// configured oak/birch/whitebeam attempt counts go in per type (`oak_trees` uses the oak
-/// selector, `birch_trees` the birch selector, `whitebeam_trees` the whitebeam feature). A
-/// value of 0 simply adds no units.
+/// configured oak/birch/whitebeam/beech attempt counts go in per type (`oak_trees` uses the oak
+/// selector, `birch_trees` the birch selector, `whitebeam_trees` the whitebeam feature, and
+/// `beech_trees` the beech feature). A value of 0 simply adds no units.
 fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
     for ((key, id), vanilla) in BIOMES.iter().zip(VANILLA_TREES) {
         declare_one(r, &format!("remove_{key}_trees"), remove(&[vanilla], &[id]));
@@ -177,6 +177,7 @@ fn trees(r: &mut dyn Registrar, densities: &[BiomeDensity; BIOMES.len()]) {
         units(r, key, id, oak, density.oak);
         units(r, key, id, "birch", density.birch);
         units(r, key, id, "whitebeam", density.whitebeam);
+        units(r, key, id, "beech", density.beech);
     }
 }
 

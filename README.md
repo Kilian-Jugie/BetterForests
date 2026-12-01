@@ -39,12 +39,13 @@ fallen_trunks = 5
 # Each attempt picks a random column and the type's ground/space check decides
 # whether it grows. The vanilla forest mix is roughly forest 8 oaks + 2 birches,
 # flower_forest 5 + 1, birch forests 10 birches. The mod's forest bushes are
-# 8 small + 4 big; the temperate biome adds two whitebeam attempts.
+# 8 small + 4 big; the temperate biome adds two whitebeam and eight beech attempts.
 
 [forest]
 oak_trees = 8
 birch_trees = 2
 whitebeam_trees = 0
+beech_trees = 0
 small_bushes = 8
 big_bushes = 4
 
@@ -52,6 +53,7 @@ big_bushes = 4
 oak_trees = 5
 birch_trees = 1
 whitebeam_trees = 0
+beech_trees = 0
 small_bushes = 0
 big_bushes = 0
 
@@ -59,6 +61,7 @@ big_bushes = 0
 oak_trees = 0
 birch_trees = 10
 whitebeam_trees = 0
+beech_trees = 0
 small_bushes = 0
 big_bushes = 0
 
@@ -66,6 +69,7 @@ big_bushes = 0
 oak_trees = 0
 birch_trees = 10
 whitebeam_trees = 0
+beech_trees = 0
 small_bushes = 0
 big_bushes = 0
 
@@ -73,6 +77,7 @@ big_bushes = 0
 oak_trees = 8
 birch_trees = 2
 whitebeam_trees = 2
+beech_trees = 8
 small_bushes = 8
 big_bushes = 4
 ```
@@ -113,7 +118,16 @@ of a flat bottom, and a sparse leaf skirt hugging the trunk below the widest lay
 that starts three or four blocks above the ground and runs up the trunk. The lowest layer is a
 small ring, the next and the two top layers narrow to radius 2, the body keeps a three-block
 radius, and rim cells drop out by chance — a silver birch's column, a little wider now. A
-ragged 3×3 cap above the trunk covers the top logs (the centre leaf is always there). `better_forests:whitebeam` is
+ragged 3×3 cap above the trunk covers the top logs (the centre leaf is always there).
+
+**The beech**: `better_forests:beech` is the temperate biome's tall, round-headed beech. A
+13–17-block trunk clears 6–8 blocks before the crown; the crown follows a sine profile out to
+radius 5 (9 wide), with two levels of spreading branch arms and a ragged 3×3 top cap. Its
+`beech_log` uses smooth steel-gray bark and pale end grain; `beech_leaves` uses a 16×16
+pattern of alternating toothed, parallel-veined leaves under a shiny green tint. It defaults
+to **8 attempts per chunk**, more than birch's two.
+
+`better_forests:whitebeam` is
 the temperate biome's compact whitebeam: a 12-block crown whose leaves start 2–3 blocks up,
 around a trunk that forks at that height into two or three stems (some arms reach two blocks
 out). The crown is a ragged cylinder around 9 wide with a narrower 7-wide base, occasional
@@ -129,7 +143,8 @@ types (the vanilla `place_on_ground` decorator belongs to `minecraft:tree`). The
 birches ship four height variants as configured features, differing only in their config JSON:
 the oaks in `trunk_base`, `trunk_rand`, `canopy_radius`, `skirt`; the birches in `trunk_base`,
 `trunk_rand`, `crown_start`, `crown_radius`; the whitebeam ships one config (`top`,
-`crown_radius`, `split_base`/`split_rand`, `branches`/`branch_rand`). Two pinned-build quirks
+`crown_radius`, `split_base`/`split_rand`, `branches`/`branch_rand`); the beech ships one
+(`trunk_base`/`trunk_rand`, `crown_start`/`crown_start_rand`, `crown_radius`). Two pinned-build quirks
 shaped the code: `block_in_tag` answers false for everything in the decoration context, so the
 ground check goes by block name over the dirt tag's members; and a blocked trunk log is
 skipped, not fatal — an early return would strip every later tree in the dense forest of its
@@ -147,7 +162,7 @@ sit two layers above the lip, hidden under the closed layer over the mouth, so t
 stays within the leaf-decay bound. The collar surrounds the trunk, which continues below it.
 The forest, flower forest and birch forests keep the original oak and birch selectors.
 
-**Branched leaves**: all four custom tree types turn a fraction of their inner, lower
+**Branched leaves**: all custom tree types turn a fraction of their inner, lower
 leaves into a new variant (`branched_oak_leaves`, `branched_birch_leaves`,
 `branched_whitebeam_leaves`). The block keeps the normal leaf tint and adds an untinted,
 subtle twig overlay on all six faces, coloured between the log and the leaves. Each branched leaf has a
@@ -202,7 +217,7 @@ birch_forest `trees_birch`, old_growth_birch_forest `birch_tall`, and the mod's 
 and the configured oak, birch, whitebeam, small-bush and big-bush attempts go in — no vanilla
 tree stands beside a custom one. The default matrix reproduces the old mix (forest 8 oaks + 2
 birches, flower_forest 5 + 1, birch forests 10 birches, forest 8 + 4 bushes) and gives the
-temperate biome 8 oaks + 2 birches + 2 whitebeam + 8 + 4 bushes. Dappled forest, dark forest and
+temperate biome 8 oaks + 2 birches + 2 whitebeam + 8 beech + 8 + 4 bushes. Dappled forest, dark forest and
 pale garden keep their own vanilla trees: the matrix does not cover those biomes (their grass
 and litter knobs still apply).
 

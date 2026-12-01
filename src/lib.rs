@@ -60,13 +60,17 @@ impl Hooks for Mod {
         // empty shape in its own block table.
         let leaves = [
             "better_forests:whitebeam_leaves",
+            "better_forests:beech_leaves",
             "better_forests:branched_oak_leaves",
             "better_forests:branched_birch_leaves",
             "better_forests:branched_whitebeam_leaves",
+            "better_forests:branched_beech_leaves",
         ];
         for (id, template) in [
             ("better_forests:whitebeam_log", "minecraft:birch_log"),
             ("better_forests:whitebeam_leaves", "minecraft:birch_leaves"),
+            ("better_forests:beech_log", "minecraft:birch_log"),
+            ("better_forests:beech_leaves", "minecraft:birch_leaves"),
             ("better_forests:branched_oak_leaves", "minecraft:oak_leaves"),
             (
                 "better_forests:branched_birch_leaves",
@@ -74,6 +78,10 @@ impl Hooks for Mod {
             ),
             (
                 "better_forests:branched_whitebeam_leaves",
+                "minecraft:birch_leaves",
+            ),
+            (
+                "better_forests:branched_beech_leaves",
                 "minecraft:birch_leaves",
             ),
         ] {
@@ -113,6 +121,13 @@ impl Hooks for Mod {
             vec![
                 "better_forests:whitebeam_leaves".into(),
                 "better_forests:branched_whitebeam_leaves".into(),
+            ],
+        );
+        event.sources.register(
+            vec![VanillaTint::Constant(0xFF5F9A45).into()],
+            vec![
+                "better_forests:beech_leaves".into(),
+                "better_forests:branched_beech_leaves".into(),
             ],
         );
         event.sources.register(

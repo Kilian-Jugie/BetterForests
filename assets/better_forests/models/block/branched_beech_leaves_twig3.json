@@ -1,0 +1,92 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "better_forests:block/beech_leaves",
+  "leaves": "better_forests:block/beech_leaves",
+  "branch": "better_forests:block/branched_beech_branch"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "down": {
+     "texture": "#leaves",
+     "tintindex": 0,
+     "cullface": "down"
+    },
+    "up": {
+     "texture": "#leaves",
+     "tintindex": 0,
+     "cullface": "up"
+    },
+    "north": {
+     "texture": "#leaves",
+     "tintindex": 0,
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#leaves",
+     "tintindex": 0,
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#leaves",
+     "tintindex": 0,
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#leaves",
+     "tintindex": 0,
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.01,
+    -0.01,
+    -0.01
+   ],
+   "to": [
+    16.01,
+    16.01,
+    16.01
+   ],
+   "faces": {
+    "down": {
+     "texture": "#branch",
+     "rotation": 270
+    },
+    "up": {
+     "texture": "#branch",
+     "rotation": 270
+    },
+    "north": {
+     "texture": "#branch",
+     "rotation": 270
+    },
+    "south": {
+     "texture": "#branch",
+     "rotation": 270
+    },
+    "east": {
+     "texture": "#branch",
+     "rotation": 270
+    },
+    "west": {
+     "texture": "#branch",
+     "rotation": 270
+    }
+   }
+  }
+ ]
+}

@@ -21,6 +21,18 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Beech trees (0.1.57)
+
+The temperate biome gains `better_forests:beech`, a tall beech with a sine-profile round crown
+(radius up to 5, 9 wide), two levels of spreading branch arms and a 3×3 top cap. The trunk is
+13–17 long with a 6–8 block clear stem. Its smooth steel-gray log and alternating
+toothed/parallel-veined shiny green leaves are new blocks, with a branched variant/tint overlay
+and the same twig-property rotation scheme. Default density is 8 attempts/chunk (birch: 2).
+
+Seed-7 world: 4 544 beech logs / 32 507 beech leaves, **81 full crowns** vs **77 birch trunk
+runs** region-wide. An isolated tree: 14-log trunk, crown radii 1/3/4/5/5/4/3, 9 cap leaves at
+y=top+1; top log covered. The test client was quit.
+
 ## Wider birch and covered top (0.1.56)
 
 The birch body radius is now 3 (7 wide) instead of 2; the lowest layer is radius 1, the next

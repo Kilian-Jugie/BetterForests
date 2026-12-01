@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the three untinted twig overlays used by the branched leaf blocks.
+"""Generate the four untinted twig overlays used by the branched leaf blocks.
 
 Each overlay is a transparent 16x16 PNG with sparse, wrapped twig fragments. The block model
 draws it as a second, slightly inflated cube over the tinted leaf cube. The twig palette is
@@ -56,6 +56,8 @@ PALETTES = {
               "dark": (128, 154, 99, 255)},
     "whitebeam": {"base": (101, 99, 58, 255), "light": (119, 116, 72, 255),
                   "dark": (80, 80, 44, 255)},
+    "beech": {"base": (111, 142, 98, 255), "light": (132, 162, 118, 255),
+              "dark": (88, 116, 78, 255)},
 }
 
 

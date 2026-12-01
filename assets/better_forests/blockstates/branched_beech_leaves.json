@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "twig=0": {
+   "model": "better_forests:block/branched_beech_leaves"
+  },
+  "twig=1": {
+   "model": "better_forests:block/branched_beech_leaves_twig1"
+  },
+  "twig=2": {
+   "model": "better_forests:block/branched_beech_leaves_twig2"
+  },
+  "twig=3": {
+   "model": "better_forests:block/branched_beech_leaves_twig3"
+  }
+ }
+}

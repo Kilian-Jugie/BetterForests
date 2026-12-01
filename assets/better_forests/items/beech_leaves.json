@@ -1,0 +1,12 @@
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "better_forests:block/beech_leaves",
+  "tints": [
+   {
+    "type": "minecraft:constant",
+    "value": -10511803
+   }
+  ]
+ }
+}
