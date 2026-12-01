@@ -21,6 +21,14 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Wider birch and covered top (0.1.56)
+
+The birch body radius is now 3 (7 wide) instead of 2; the lowest layer is radius 1, the next
+and two top layers radius 2, and a ragged 3×3 cap sits above the trunk. The cap's centre leaf
+is forced, so the top log's top face is always covered, and its four axes stay while only
+corners drop by chance. An isolated medium birch measured a 12-log trunk, radius-3 body,
+radius-2 top layers, and 8 cap leaves at y=top+1; the test client was quit.
+
 ## Branched leaf stick drops (0.1.55)
 
 Add a second loot pool to all three branched leaves: when the break is not by shears or silk

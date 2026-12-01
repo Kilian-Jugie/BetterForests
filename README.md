@@ -109,10 +109,11 @@ shipped units are **powers of two** (`oak_unit_1` … `oak_unit_32`), so the cod
 `minecraft:tree` at all. `better_forests:wide_canopy_oak` grows a 1-wide vanilla oak trunk under
 a custom canopy: wide filled discs straddling the trunk top, a rounded ragged underside instead
 of a flat bottom, and a sparse leaf skirt hugging the trunk below the widest layers.
-`better_forests:columnar_birch` grows a very long straight birch trunk under a narrow, airy
-crown that starts three or four blocks above the ground and runs up the trunk: the lowest and
-highest two layers thin to a single ragged ring, the body keeps a two-block radius, and rim
-cells drop out by chance — a silver birch's column, never wide. `better_forests:whitebeam` is
+`better_forests:columnar_birch` grows a very long straight birch trunk under an airy column
+that starts three or four blocks above the ground and runs up the trunk. The lowest layer is a
+small ring, the next and the two top layers narrow to radius 2, the body keeps a three-block
+radius, and rim cells drop out by chance — a silver birch's column, a little wider now. A
+ragged 3×3 cap above the trunk covers the top logs (the centre leaf is always there). `better_forests:whitebeam` is
 the temperate biome's compact whitebeam: a 12-block crown whose leaves start 2–3 blocks up,
 around a trunk that forks at that height into two or three stems (some arms reach two blocks
 out). The crown is a ragged cylinder around 9 wide with a narrower 7-wide base, occasional
@@ -201,7 +202,7 @@ birch_forest `trees_birch`, old_growth_birch_forest `birch_tall`, and the mod's 
 and the configured oak, birch, whitebeam, small-bush and big-bush attempts go in — no vanilla
 tree stands beside a custom one. The default matrix reproduces the old mix (forest 8 oaks + 2
 birches, flower_forest 5 + 1, birch forests 10 birches, forest 8 + 4 bushes) and gives the
-temperate biome 8 oaks + 2 birches + 1 whitebeam + 8 + 4 bushes. Dappled forest, dark forest and
+temperate biome 8 oaks + 2 birches + 2 whitebeam + 8 + 4 bushes. Dappled forest, dark forest and
 pale garden keep their own vanilla trees: the matrix does not cover those biomes (their grass
 and litter knobs still apply).
 
