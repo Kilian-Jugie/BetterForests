@@ -123,9 +123,10 @@ ragged 3×3 cap above the trunk covers the top logs (the centre leaf is always t
 **The beech**: `better_forests:beech` is the temperate biome's tall, round-headed beech. A
 13–17-block trunk clears 6–8 blocks before the crown; the crown follows a sine profile out to
 radius 5 (9 wide), with two levels of spreading branch arms and a ragged 3×3 top cap. Its
-`beech_log` uses smooth steel-gray bark and pale end grain; `beech_leaves` uses a 16×16
-pattern of alternating toothed, parallel-veined leaves under a shiny green tint. It defaults
-to **8 attempts per chunk**, more than birch's two.
+`beech_log` uses smooth dark-brown bark and dark end grain; `beech_leaves` uses a dense
+16×16 pattern of alternating toothed, parallel-veined leaves under a shiny green tint. The
+244/256-opaque leaf tile wraps and has no transparent edge pixels, so it tiles seamlessly in
+every direction. It defaults to **8 attempts per chunk**, more than birch's two.
 
 `better_forests:whitebeam` is
 the temperate biome's compact whitebeam: a 12-block crown whose leaves start 2–3 blocks up,

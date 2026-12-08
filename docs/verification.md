@@ -21,6 +21,21 @@ sunrise-ctl quit
 Save analyses read the region files with `tools/world_compare.py` from the game checkout
 (`cargo sunrise-mod run` keeps saves under `target/sunrise-mod/run/game/saves/`).
 
+## Beech texture fix (0.1.58)
+
+The bark was remapped from steel gray to dark brown: side range `(73,51,34)`–`(93,66,45)`
+(base `(86,61,41)`, mean luma 65), end grain outer bark `(64,45,30)` with rings
+`(95,68,46)`–`(113,81,55)`. A 4×4 side preview and an in-game 12×16 bark wall show the same
+wrapped stroke pattern with no tile seam.
+
+`beech_leaves.png` is now **244/256 opaque** (was **83/256**), with its 12 one-pixel cutouts
+strictly interior (rows/columns 1–14). 3×3 and 4×4 tiled previews show no edge holes or seam
+lines. In game, a 24×16 persistent leaf wall was checked at 1–6 blocks; the alternating leaf
+rows run continuously across block edges and the canopy reads dense rather than sparse.
+
+The branched beech twig overlay was repainted olive-brown to match the darker bark. The test
+client was quit; no live `sunrise-client` process remained.
+
 ## Beech trees (0.1.57)
 
 The temperate biome gains `better_forests:beech`, a tall beech with a sine-profile round crown
